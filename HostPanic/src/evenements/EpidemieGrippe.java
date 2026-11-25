@@ -1,4 +1,4 @@
-package evenements;
+package evenement;
 
 import modele.Clinique;
 import modele.Maladie;
@@ -21,9 +21,6 @@ public class EpidemieGrippe extends Evenement {
     /** Nombre de patients grippés qui arrivent d'un coup. Valeur fixe. */
     private static final int NB_PATIENTS = 5;
 
-    /** Places en plus dans la clinique le temps de l'épidémie (5 patients au lieu de 3). */
-    private static final int PLACES_EPIDEMIE = NB_PATIENTS - Clinique.CAPACITE_NORMALE;
-
     /**
      * Crée l'événement « épidémie de grippe ».
      *
@@ -45,14 +42,10 @@ public class EpidemieGrippe extends Evenement {
 
     @Override
     public void appliquer(Clinique c) {
-        // Pendant l'épidémie, la clinique a 2 places de plus (3 + 2 = 5 au départ).
-        // On ajoute des places au lieu de fixer la capacité à 5, pour garder les places gagnées en recrutant.
-        c.augmenterCapacite(PLACES_EPIDEMIE);
+        c.augmenterCapacite(NB_PATIENTS);
         for (int i = 0; i < NB_PATIENTS; i++) {
             Patient p = new Patient("p", "P", GRIPPE, 2);
             c.accueillir(p);
         }
-        // Après l'épidémie, on retire ces places en plus
-        c.augmenterCapacite(-PLACES_EPIDEMIE);
     }
 }
