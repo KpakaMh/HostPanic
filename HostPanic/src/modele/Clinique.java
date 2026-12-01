@@ -150,7 +150,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Ajoute un soignant à l'équipe, sans coût (équipe de départ).
-     *@author hamidou DJELGOU
+     * @author DJELGOU Hamidou
      * @param s le soignant à ajouter
      */
     public void ajouterSoignant(Soignant s) {

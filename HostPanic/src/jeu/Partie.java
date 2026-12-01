@@ -111,10 +111,10 @@ public class Partie {
      * Joue une journée complète, étape par étape, puis passe au jour suivant.
      * <p>
      * Étape 1, arrivées. De 1 à 3 nouveaux patients entrent dans la clinique.
-     * Étape 2, décisions. Le joueur achète d'abord des médicaments s'il le souhaite (V2),
-     * car chaque soin consomme le médicament de la maladie du patient.
-     * Ensuite, pour chaque soignant, il choisit au clavier le patient
-     * à soigner (0 = personne), puis la clinique accepte ou refuse l'affectation.
+     * Étape 2, décisions. Pour chaque soignant, le joueur choisit au clavier le patient
+     * à soigner (0 = personne). Chaque soin consomme le médicament de la maladie du patient (V2).
+     * S'il n'y en a plus en stock, le joueur peut l'acheter à ce moment-là.
+     * Puis la clinique accepte ou refuse l'affectation.
      * Étapes 3 et 4. Aggravations, guérisons et décès, calculés par la clinique.
      * Étape 5, salaires. La clinique paie chaque soignant.
      * Étape 6. Tous les 7 jours, l'État verse une subvention de 2 000 €.
@@ -124,6 +124,7 @@ public class Partie {
      * Si la clinique n'a plus assez d'argent pour payer une dépense (amende, salaires),
      * la clinique lance l'exception BudgetInsuffisant. La partie la récupère avec catch,
      * et la clinique fait faillite. La partie est alors perdue.
+     * <p>
      * Étape 7, bilan. Affichage du budget, de la réputation et du nombre de patients.
      * <p>
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
@@ -149,51 +150,22 @@ public class Partie {
             }
         }
 
-        // ----- Étape 2a, le joueur achète des médicaments (V2) -----
-        // Le joueur peut acheter plusieurs sortes de médicaments, l'une après l'autre.
-        // Il tape 0 quand il a fini ses achats.
-        boolean achatEnCours = true;// On continue tant que le joueur n'a pas tapé 0
-        while (achatEnCours) {
-            System.out.println();
-            System.out.println("Budget " + clinique.getBudget() + " €. Quel médicament acheter ? (0 = fini)");
-            int numeroMed = 1;
-            for (Medicament m : Medicament.values()) {
-                System.out.println(numeroMed + ". " + m + " (" + m.getPrix() + " €, en stock "
-                        + clinique.compterMedicaments(m) + ")");
-                numeroMed++;
-            }
-
-            int choixMed = clavier.nextInt();
-
-            if (choixMed <= 0) {
-                achatEnCours = false;
-            } else if (choixMed > Medicament.values().length) {
-                System.out.println("Ce numéro n'existe pas.");
-            } else {
-                Medicament m = Medicament.values()[choixMed - 1];   // le médicament n°1 est à la place 0
-                System.out.println("Combien de " + m + " ?");
-                int quantite = clavier.nextInt();
-                try {
-                    clinique.acheterMedicaments(m, quantite);
-                    System.out.println("Stock de " + m + " : " + clinique.compterMedicaments(m));
-                } catch (BudgetInsuffisant e) {
-                    System.out.println(e.getMessage());
-                }
-            }
-        }
-
-        // ----- Étape 2b, le joueur affecte chaque soignant à un patient -----
+        // ----- Étape 2, le joueur choisit un patient pour chaque soignant -----
+        // Il choisit d'abord le patient, puis achète son médicament seulement s'il en manque (V2).
         ArrayList<Patient> patients = clinique.getPatients();
+        ArrayList<Patient> patientsChoisis = new ArrayList<>();   // les patients déjà soignés aujourd'hui
 
         for (Soignant s : clinique.getSoignants()) {
             System.out.println();
+            System.out.println("Budget " + clinique.getBudget() + " €.");
             System.out.println("Quel patient " + s.getNom() + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
 
             // On affiche les patients avec un numéro qui commence à 1
             int numero = 1;
             for (Patient p : patients) {
+                Medicament med = p.getMaladie().getMedicament();
                 System.out.println(numero + ". " + p.getPrenom() + " " + p.getNom() + " (gravité " + p.getGravite()
-                        + ", " + p.getMaladie() + ", il faut " + p.getMaladie().getMedicament() + ")");
+                        + ", " + p.getMaladie() + ", il faut " + med + ", en stock " + clinique.compterMedicaments(med) + ")");
                 numero++;
             }
 
@@ -205,13 +177,34 @@ public class Partie {
                 System.out.println("Ce numéro n'existe pas.");
             } else {
                 Patient p = patients.get(choix - 1);   // le patient n°1 est à la place 0
-                boolean reussi = clinique.affecter(s, p);
-                if (reussi) {
-                    System.out.println(s.getNom() + " soigne " + p.getNom() + ".");
-                } else if (clinique.compterMedicaments(p.getMaladie().getMedicament()) == 0) {
-                    System.out.println("Soin impossible, il n'y a plus de " + p.getMaladie().getMedicament() + " en stock.");
+                Medicament med = p.getMaladie().getMedicament();
+
+                // On vérifie d'abord que le soin est possible, pour ne pas acheter un médicament pour rien
+                if (patientsChoisis.contains(p)) {
+                    System.out.println(p.getPrenom() + " " + p.getNom() + " est déjà soigné aujourd'hui par un autre soignant.");
+                } else if (!s.peutSoigner(p)) {
+                    System.out.println(s.getNom() + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
+                            + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
-                    System.out.println(s.getNom() + " ne peut pas soigner ce patient.");
+                    // S'il n'y a plus le médicament du patient en stock, on propose de l'acheter
+                    if (clinique.compterMedicaments(med) == 0) {
+                        System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
+                                + " € pièce). Combien en acheter ? (0 = aucun)");
+                        int quantite = clavier.nextInt();
+                        try {
+                            clinique.acheterMedicaments(med, quantite);
+                        } catch (BudgetInsuffisant e) {
+                            System.out.println(e.getMessage());
+                        }
+                    }
+
+                    boolean reussi = clinique.affecter(s, p);
+                    if (reussi) {
+                        System.out.println(s.getNom() + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
+                        patientsChoisis.add(p);
+                    } else {
+                        System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
+                    }
                 }
             }
         }
@@ -261,6 +254,12 @@ public class Partie {
         // ----- Étape 7, bilan -----
         System.out.println();
         System.out.println("--- Bilan du jour " + jour + " ---");
+        for (Patient p : clinique.getGuerisDuJour()) {
+            System.out.println(p.getPrenom() + " " + p.getNom() + " est guéri (+" + p.getMaladie().getPrime() + " €, +2 de réputation).");
+        }
+        for (Patient p : clinique.getDecedesDuJour()) {
+            System.out.println(p.getPrenom() + " " + p.getNom() + " est décédé (amende de 500 €, -10 de réputation).");
+        }
         System.out.println("Budget : " + clinique.getBudget() + " €");
         System.out.println("Réputation : " + clinique.getReputation() + " / 100");
         System.out.println("Patients à la clinique : " + clinique.getPatients().size());
