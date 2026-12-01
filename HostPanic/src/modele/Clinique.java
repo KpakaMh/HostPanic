@@ -110,7 +110,7 @@ public Clinique(int budgetInitial) {
 
      /**
      * Ajoute ou retire de l'argent au budget.
-     *
+     * @author Mouhamadou Kpaka Adesanya
      * @param montant le montant à ajouter (négatif pour retirer)
      */
     public void modifierBudget(int montant)throws BudgetInsuffisant {
@@ -123,7 +123,7 @@ public Clinique(int budgetInitial) {
     }
     /**
      * Modifie la réputation, qui reste toujours entre 0 et 100.
-     *
+     * @author Mouhamadou Kpaka Adesanya
      * @param points les points à ajouter (négatif pour retirer)
      */
     public void modifierReputation(int points) {
@@ -150,7 +150,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Ajoute un soignant à l'équipe, sans coût (équipe de départ).
-     *
+     *@author hamidou DJELGOU
      * @param s le soignant à ajouter
      */
     public void ajouterSoignant(Soignant s) {
@@ -189,7 +189,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
-     * 
+     * @author Dady Desire
      * @param s le soignant à recruter
      */
     public void recruter(Soignant s) {
@@ -219,7 +219,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Paie le salaire journalier de chaque soignant de l'équipe.
-     * 
+     * @author Mouhamadou Kpaka Adesanya
      */
     public void payerSalaires() throws BudgetInsuffisant {
         int total = 0;
@@ -255,7 +255,7 @@ public Clinique(int budgetInitial) {
      * et que chaque patient puisse de nouveau recevoir un soin.
      *
      * @author DJELGOU Hamidou
-     * 
+     * @author Mouhamadou Kpaka Adesanya
      */
     public void finirJournee() throws BudgetInsuffisant {
         this.guerisDuJour.clear();
@@ -284,7 +284,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Retourne une copie des patients guéris lors de la dernière fin de journée.
-     *
+     * @author Mouhamadou Kpaka Adesanya
      * @return les patients guéris
      */
     public ArrayList<Patient> getGuerisDuJour() {
@@ -293,7 +293,7 @@ public Clinique(int budgetInitial) {
 
     /**
      * Retourne une copie des patients décédés lors de la dernière fin de journée.
-     *
+     * @author Mouhamadou Kpaka Adesanya
      * @return les patients décédés
      */
     public ArrayList<Patient> getDecedesDuJour() {

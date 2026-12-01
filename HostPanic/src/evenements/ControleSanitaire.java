@@ -1,4 +1,4 @@
-package evenement;
+package evenements;
 
 import java.util.Random;
 import modele.Clinique;

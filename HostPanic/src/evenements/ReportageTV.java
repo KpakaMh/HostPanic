@@ -1,4 +1,4 @@
-package evenement;
+package evenements;
 
 import modele.Clinique;
 

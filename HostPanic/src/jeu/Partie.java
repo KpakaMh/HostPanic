@@ -8,7 +8,13 @@ import modele.Medicament;
 import modele.Patient;
 import modele.Soignant;
 import modele.BudgetInsuffisant;
+import evenements.ControleSanitaire;
+import evenements.DonMecene;
+import evenements.EpidemieGrippe;
+import evenements.Evenement;
+import evenements.ReportageTV;
 import java.util.ArrayList;
+import java.util.Random;
 import java.util.Scanner;
 
 /**
@@ -27,7 +33,7 @@ import java.util.Scanner;
  * sans rien afficher.
  *
  * @author DJELGOU Hamidou
- * @version V1
+ * @version V2
  */
 public class Partie {
 
@@ -58,6 +64,9 @@ public class Partie {
     /** Le montant de la subvention versée par l'État tous les 7 jours, en euros (V2). */
     private static final int SUBVENTION = 2000;
 
+    /** Le tirage au hasard, pour choisir l'événement du jour (attribut technique, absent de l'UML). */
+    private static final Random HASARD = new Random();
+
     /**
      * Crée une nouvelle partie, prête à jouer le jour 1.
      * <p>
@@ -71,9 +80,10 @@ public class Partie {
      * @author DJELGOU Hamidou
      */
     public Partie() {
+
         jour = 1;
         faillite = false;
-        clavier = new Scanner(System.in);
+        clavier = new Scanner(System.in); 
 
         // Le joueur choisit la difficulté (V2)
         System.out.println("Choisissez la difficulté");
@@ -92,7 +102,6 @@ public class Partie {
             difficulte = Difficulte.NORMAL;
         }
         System.out.println("Difficulté " + difficulte + ", vous démarrez avec " + difficulte.getBudgetInitial() + " €.");
-
         clinique = new Clinique(difficulte.getBudgetInitial());
         clinique.ajouterSoignant(new Medecin("Sow", "Dr", 200));
         clinique.ajouterSoignant(new Infirmier("Martin", "Léa", 100));
@@ -108,23 +117,30 @@ public class Partie {
      * à soigner (0 = personne), puis la clinique accepte ou refuse l'affectation.
      * Étapes 3 et 4. Aggravations, guérisons et décès, calculés par la clinique.
      * Étape 5, salaires. La clinique paie chaque soignant.
-     * Étape 6. Tous les 7 jours, l'État verse une subvention de 2 000 €. Événement du jour (à venir, V2).
+     * Étape 6. Tous les 7 jours, l'État verse une subvention de 2 000 €.
+     * Puis un événement est tiré au hasard (méthode tirerEvenement), son texte est affiché
+     * et il agit sur la clinique (V2).
+     * <p>
+     * Si la clinique n'a plus assez d'argent pour payer une dépense (amende, salaires),
+     * la clinique lance l'exception BudgetInsuffisant. La partie la récupère avec catch,
+     * et la clinique fait faillite. La partie est alors perdue.
      * Étape 7, bilan. Affichage du budget, de la réputation et du nombre de patients.
      * <p>
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
      *
      * @author DJELGOU Hamidou
      */
-    public void jouerJournee() throws BudgetInsuffisant {
+    public void jouerJournee() {
         System.out.println();
         System.out.println("========== Jour " + jour + " ==========");
 
         // ----- Étape 1, arrivées des patients -----
         // Patient.arriveeDuMatin() crée les nouveaux patients du jour (méthode de Fangnon),
         // la clinique les accueille et on annonce leur arrivée au joueur.
+
         System.out.println("Arrivées du matin");
         for (Patient p : Patient.arriveeDuMatin()) {
-            boolean accueilli = clinique.accueillir(p);   // false si la clinique est pleine
+            boolean accueilli = clinique.accueillir(p);   //false si la clinique est pleine
             if (accueilli) {
                 System.out.println(p.getPrenom() + " " + p.getNom() + " arrive (" + p.getMaladie()
                         + ", gravité " + p.getGravite() + ")");
@@ -136,7 +152,7 @@ public class Partie {
         // ----- Étape 2a, le joueur achète des médicaments (V2) -----
         // Le joueur peut acheter plusieurs sortes de médicaments, l'une après l'autre.
         // Il tape 0 quand il a fini ses achats.
-        boolean achatEnCours = true;
+        boolean achatEnCours = true;// On continue tant que le joueur n'a pas tapé 0
         while (achatEnCours) {
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €. Quel médicament acheter ? (0 = fini)");
@@ -171,7 +187,7 @@ public class Partie {
 
         for (Soignant s : clinique.getSoignants()) {
             System.out.println();
-            System.out.println("Quel patient doit soigner " + s.getNom() + " ? (0 = personne)");
+            System.out.println("Quel patient " + s.getNom() + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
 
             // On affiche les patients avec un numéro qui commence à 1
             int numero = 1;
@@ -216,15 +232,31 @@ public class Partie {
             faillite = true;
         }
 
-        // ----- Étape 6, subvention et événements (V2) -----
-        // Tous les 7 jours (jours 7, 14, 21 et 28), l'État verse une subvention.
-        // jour % 7 donne le reste de la division de jour par 7, il vaut 0 quand jour est un multiple de 7.
-        if (jour % 7 == 0) {
-            clinique.modifierBudget(SUBVENTION);
-            System.out.println();
-            System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
+        // ----- Étape 6, subvention et événement du jour (V2) -----
+        // Si la clinique a déjà fait faillite, la journée s'arrête là, il n'y a ni subvention ni événement.
+        if (!faillite) {
+            try {
+                // Tous les 7 jours (jours 7, 14, 21 et 28), l'État verse une subvention.
+                // jour % 7 donne le reste de la division de jour par 7, il vaut 0 quand jour est un multiple de 7.
+                if (jour % 7 == 0) {
+                    clinique.modifierBudget(SUBVENTION);
+                    System.out.println();
+                    System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
+                }
+
+                // Un événement est tiré au hasard, on affiche son texte, puis il agit sur la clinique.
+                Evenement evenement = tirerEvenement();
+                System.out.println();
+                System.out.println("Événement du jour. " + evenement.getDescription());
+                evenement.appliquer(clinique);
+            } catch (BudgetInsuffisant e) {
+                // Un événement peut coûter de l'argent (l'amende du contrôle sanitaire).
+                // Si la clinique ne peut pas payer, elle fait faillite, comme pour les salaires.
+                System.out.println(e.getMessage());
+                System.out.println("La clinique ne peut pas payer, elle fait faillite.");
+                faillite = true;
+            }
         }
-        // À FAIRE utiliser tirerEvenement(), puis evenement.appliquer(clinique).
 
         // ----- Étape 7, bilan -----
         System.out.println();
@@ -244,6 +276,41 @@ public class Partie {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
             }
         }
+    }
+
+    /**
+     * Tire au hasard l'événement du jour, parmi les 4 événements du jeu.
+     * <p>
+     * HASARD.nextInt(4) donne un nombre au hasard entre 0 et 3.
+     * Chaque nombre correspond à un événement.
+     * 0 donne le don d'un mécène (bonus),
+     * 1 donne le reportage TV (bonus),
+     * 2 donne l'épidémie de grippe (malus),
+     * 3 donne le contrôle sanitaire (bonus ou malus).
+     * <p>
+     * Le type de retour est Evenement, la classe mère.
+     * Chaque événement créé (DonMecene, ReportageTV...) est rangé dans une variable
+     * de type Evenement, c'est possible grâce à l'héritage (upcasting).
+     * La méthode ne renvoie jamais null.
+     *
+     * @return l'événement tiré au hasard
+     * @author DJELGOU Hamidou
+     */
+    public Evenement tirerEvenement() {
+        Evenement evenement;
+        int numero = HASARD.nextInt(4);
+
+        if (numero == 0) {
+            evenement = new DonMecene();
+        } else if (numero == 1) {
+            evenement = new ReportageTV();
+        } else if (numero == 2) {
+            evenement = new EpidemieGrippe();
+        } else {
+            // Le constructeur de ControleSanitaire demande pour l'instant une description (classe de Valentin).
+            evenement = new ControleSanitaire("Contrôle sanitaire de la clinique.");
+        }
+        return evenement;
     }
 
     /**
