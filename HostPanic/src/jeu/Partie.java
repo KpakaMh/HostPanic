@@ -64,6 +64,12 @@ public class Partie {
     /** Le montant de la subvention versée par l'État tous les 7 jours, en euros (V2). */
     private static final int SUBVENTION = 2000;
 
+    /** Le coût d'un recrutement, en euros (même montant que dans la méthode recruter de Clinique). */
+    private static final int COUT_RECRUTEMENT = 500;
+
+    /** Le nombre de places en plus dans la clinique pour chaque soignant recruté (V2). */
+    private static final int PLACES_PAR_RECRUTEMENT = 2;
+
     /** Le tirage au hasard, pour choisir l'événement du jour (attribut technique, absent de l'UML). */
     private static final Random HASARD = new Random();
 
@@ -111,6 +117,8 @@ public class Partie {
      * Joue une journée complète, étape par étape, puis passe au jour suivant.
      * <p>
      * Étape 1, arrivées. De 1 à 3 nouveaux patients entrent dans la clinique.
+     * Si la clinique est pleine, le joueur peut recruter un médecin ou un infirmier (500 €).
+     * Chaque recrutement ajoute 2 places, et le patient refusé peut alors entrer.
      * Étape 2, décisions. Pour chaque soignant, le joueur choisit au clavier le patient
      * à soigner (0 = personne). Chaque soin consomme le médicament de la maladie du patient (V2).
      * S'il n'y en a plus en stock, le joueur peut l'acheter à ce moment-là.
@@ -140,8 +148,50 @@ public class Partie {
         // la clinique les accueille et on annonce leur arrivée au joueur.
 
         System.out.println("Arrivées du matin");
+        boolean recrutementPropose = false;   // on ne propose le recrutement qu'une fois par jour
         for (Patient p : Patient.arriveeDuMatin()) {
             boolean accueilli = clinique.accueillir(p);   //false si la clinique est pleine
+
+            // La clinique est pleine, on propose de recruter un soignant (V2)
+            if (!accueilli && !recrutementPropose) {
+                recrutementPropose = true;
+                System.out.println();
+                System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + COUT_RECRUTEMENT
+                        + " € et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €.");
+                System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
+                System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
+                System.out.println("0. Ne pas recruter");
+                int choixRecrutement = clavier.nextInt();
+
+                if (choixRecrutement != 1 && choixRecrutement != 2) {
+                    System.out.println("Pas de recrutement aujourd'hui.");
+                } else if (clinique.getBudget() < COUT_RECRUTEMENT) {
+                    System.out.println("Budget insuffisant pour recruter.");
+                } else {
+                    System.out.println("Prénom du nouveau soignant ?");
+                    String prenom = clavier.next();
+                    System.out.println("Nom du nouveau soignant ?");
+                    String nom = clavier.next();
+
+                    Soignant nouveau;
+                    if (choixRecrutement == 1) {
+                        nouveau = new Medecin(nom, prenom, 200);
+                    } else {
+                        nouveau = new Infirmier(nom, prenom, 100);
+                    }
+                    clinique.recruter(nouveau);
+                    clinique.augmenterCapacite(PLACES_PAR_RECRUTEMENT);
+                    System.out.println(prenom + " " + nom + " rejoint l'équipe.");
+
+                    // Avec les nouvelles places, le patient refusé peut maintenant entrer
+                    accueilli = clinique.accueillir(p);
+                    if (!accueilli) {
+                        System.out.println("Même avec les nouvelles places, la clinique est encore pleine (il y a beaucoup de patients après l'épidémie).");
+                    }
+                }
+            }
+
             if (accueilli) {
                 System.out.println(p.getPrenom() + " " + p.getNom() + " arrive (" + p.getMaladie()
                         + ", gravité " + p.getGravite() + ")");
