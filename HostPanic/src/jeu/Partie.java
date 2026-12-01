@@ -360,7 +360,7 @@ public class Partie {
             evenement = new EpidemieGrippe();
         } else {
             // Le constructeur de ControleSanitaire demande pour l'instant une description (classe de Valentin).
-            evenement = new ControleSanitaire("Contrôle sanitaire de la clinique.");
+            evenement = new ControleSanitaire();
         }
         return evenement;
     }
