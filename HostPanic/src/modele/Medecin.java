@@ -31,6 +31,17 @@ public class Medecin extends Soignant {
     public boolean peutSoigner(Patient p) {
         return true;
     }
+
+    /**
+     * Renvoie le titre du médecin, affiché devant son nom.
+     *
+     * @return "Dr"
+     * @author DJELGOU Hamidou
+     */
+    @Override
+    public String getTitre() {
+        return "Dr";
+    }
 }
 
 

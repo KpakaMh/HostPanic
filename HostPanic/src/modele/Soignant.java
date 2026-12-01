@@ -38,4 +38,13 @@ public abstract class Soignant extends Personne {
      */
 
     public abstract boolean peutSoigner(Patient p);
+
+    /**
+     * Renvoie le titre du soignant, affiché devant son nom dans le jeu.
+     * Chaque type de soignant redéfinit ce titre (Dr pour un médecin, Infirmier pour un infirmier).
+     *
+     * @return le titre du soignant
+     * @author DJELGOU Hamidou
+     */
+    public abstract String getTitre();
 }

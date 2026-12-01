@@ -21,6 +21,12 @@ public class SoignantTest {
         public boolean peutSoigner(Patient p) {
             return true;
         }
+
+        // Ajout DJELGOU Hamidou, Soignant demande maintenant aussi un titre
+        @Override
+        public String getTitre() {
+            return "Soignant";
+        }
     }
 
     @Test

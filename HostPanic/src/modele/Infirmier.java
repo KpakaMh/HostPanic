@@ -32,4 +32,16 @@ public class Infirmier extends Soignant {
      */
 @Override 
 public boolean peutSoigner (Patient p){
-return p.getGravite() < 4;}}
+return p.getGravite() < 4;}
+
+    /**
+     * Renvoie le titre de l'infirmier, affiché devant son nom.
+     *
+     * @return "Infirmier"
+     * @author DJELGOU Hamidou
+     */
+    @Override
+    public String getTitre() {
+        return "Infirmier";
+    }
+}

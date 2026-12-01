@@ -79,7 +79,7 @@ public class Partie {
      * Le joueur choisit d'abord la difficulté (facile, normal ou difficile).
      * La clinique démarre avec le budget de cette difficulté
      * (15 000 €, 10 000 € ou 6 000 €) et une équipe de départ de deux soignants,
-     * Dr Sow, médecin, payé 200 € par jour,
+     * Dr Amadou Sow, médecin, payé 200 € par jour,
      * et Léa Martin, infirmière, payée 100 € par jour.
      * Si le joueur tape un numéro qui n'existe pas, la difficulté Normal est choisie.
      *
@@ -109,7 +109,7 @@ public class Partie {
         }
         System.out.println("Difficulté " + difficulte + ", vous démarrez avec " + difficulte.getBudgetInitial() + " €.");
         clinique = new Clinique(difficulte.getBudgetInitial());
-        clinique.ajouterSoignant(new Medecin("Sow", "Dr", 200));
+        clinique.ajouterSoignant(new Medecin("Sow", "Amadou", 200));
         clinique.ajouterSoignant(new Infirmier("Martin", "Léa", 100));
     }
 
@@ -182,7 +182,7 @@ public class Partie {
                     }
                     clinique.recruter(nouveau);
                     clinique.augmenterCapacite(PLACES_PAR_RECRUTEMENT);
-                    System.out.println(prenom + " " + nom + " rejoint l'équipe.");
+                    System.out.println(nouveau.getTitre() + " " + prenom + " " + nom + " rejoint l'équipe.");
 
                     // Avec les nouvelles places, le patient refusé peut maintenant entrer
                     accueilli = clinique.accueillir(p);
@@ -206,9 +206,12 @@ public class Partie {
         ArrayList<Patient> patientsChoisis = new ArrayList<>();   // les patients déjà soignés aujourd'hui
 
         for (Soignant s : clinique.getSoignants()) {
+            // getTitre() donne Dr pour un médecin et Infirmier pour un infirmier (polymorphisme)
+            String nomSoignant = s.getTitre() + " " + s.getPrenom() + " " + s.getNom();
+
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €.");
-            System.out.println("Quel patient " + s.getNom() + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
+            System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
 
             // On affiche les patients avec un numéro qui commence à 1
             int numero = 1;
@@ -222,7 +225,7 @@ public class Partie {
             int choix = clavier.nextInt();
 
             if (choix <= 0) {
-                System.out.println(s.getNom() + " ne soigne personne aujourd'hui.");
+                System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
             } else if (choix > patients.size()) {
                 System.out.println("Ce numéro n'existe pas.");
             } else {
@@ -233,7 +236,7 @@ public class Partie {
                 if (patientsChoisis.contains(p)) {
                     System.out.println(p.getPrenom() + " " + p.getNom() + " est déjà soigné aujourd'hui par un autre soignant.");
                 } else if (!s.peutSoigner(p)) {
-                    System.out.println(s.getNom() + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
+                    System.out.println(nomSoignant + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
                             + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
                     // S'il n'y a plus le médicament du patient en stock, on propose de l'acheter
@@ -250,7 +253,7 @@ public class Partie {
 
                     boolean reussi = clinique.affecter(s, p);
                     if (reussi) {
-                        System.out.println(s.getNom() + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
+                        System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
                         patientsChoisis.add(p);
                     } else {
                         System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
