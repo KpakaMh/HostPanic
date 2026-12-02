@@ -16,6 +16,7 @@ public class Clinique {
     private static final int POINTS_GUERISON = 2;
     public static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
+    public static final int COUT_RECRUTEMENT = 500;
     /** Capacité normale de la clinique. Au départ, avec 1 médecin et 1 infirmier, elle peut accueillir 3 patients. */
     public static final int CAPACITE_NORMALE = 3;
 
@@ -113,14 +114,9 @@ public Clinique(int budgetInitial) {
      * @author Mouhamadou Kpaka Adesanya
      * @param montant le montant à ajouter (négatif pour retirer)
      */
-    public void modifierBudget(int montant)throws BudgetInsuffisant {
-        if (this.budget + montant < 0) {
-            throw new BudgetInsuffisant(
-            "Budget insuffisant : votre budget est de " + this.budget + " €."
-        );
-    }
-        this.budget += montant;
-    }
+    public void modifierBudget(int montant) {
+    this.budget += montant;
+}
     /**
      * Modifie la réputation, qui reste toujours entre 0 et 100.
      * @author Mouhamadou Kpaka Adesanya
@@ -158,7 +154,9 @@ public Clinique(int budgetInitial) {
             this.soignants.add(s);
         }
     }
-
+    public boolean peutPayer(int montant) {
+    return this.budget >= montant;
+    }
     /**
      * Ajoute un soignant à l'équipe de la clinique et paie le coût du recrutement (500 €).
      * Le recrutement n'a pas lieu si le budget ne suffit pas.
@@ -168,11 +166,11 @@ public Clinique(int budgetInitial) {
      * @author DJELGOU Hamidou (vérification du budget, V2)
      */
     public boolean recruter(Soignant s) {
-    if (s == null || this.budget < COUT_RECRUTEMENT) {
+    if (s == null || !peutPayer(COUT_RECRUTEMENT)) {
         return false;
     }
     this.soignants.add(s);
-    this.modifierBudget(-COUT_RECRUTEMENT);
+    modifierBudget(-COUT_RECRUTEMENT);
     return true;
 }
     /**
@@ -202,17 +200,6 @@ public Clinique(int budgetInitial) {
         return possible; //Si toutes ces conditions sont vraies en même temps, la variable possible prend la valeur true, et l'affectation peut avoir lieu.
     }
 
-    /**
-     * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
-     * @author Dady Desire
-     * @param s le soignant à recruter
-     */
-    public void recruter(Soignant s) {
-        if (s != null) {
-            this.soignants.add(s);
-            this.budget -= 500; // Coût d'un recrutement : 500 €
-        }
-    }
 
     /**
      * Achète une quantité d'un médicament et paie son prix.
@@ -223,20 +210,23 @@ public Clinique(int budgetInitial) {
      * @param quantite le nombre de médicaments à acheter
      * @author DJELGOU Hamidou
      */
-    public void acheterMedicaments(Medicament m, int quantite) throws BudgetInsuffisant{
-        if (quantite > 0) {
-            this.modifierBudget(-quantite * m.getPrix()); // on paie d'abord, une seule fois
-            for (int i = 0; i < quantite; i++) {
-                this.medicaments.add(m); // un médicament de plus dans le stock
-            }
-        }
+    public boolean acheterMedicaments(Medicament m, int quantite) {
+    int total = quantite * m.getPrix();
+    if (quantite <= 0 || !peutPayer(total)) {
+        return false;
     }
+    this.modifierBudget(-total);
+    for (int i = 0; i < quantite; i++) {
+        this.medicaments.add(m);
+    }
+    return true;
+}
 
     /**
      * Paie le salaire journalier de chaque soignant de l'équipe.
      * @author Mouhamadou Kpaka Adesanya
      */
-    public void payerSalaires() throws BudgetInsuffisant {
+    public void payerSalaires() {
         int total = 0;
         for (Soignant s : this.soignants) {
             if (s != null) {
@@ -272,7 +262,7 @@ public Clinique(int budgetInitial) {
      * @author DJELGOU Hamidou
      * @author Mouhamadou Kpaka Adesanya
      */
-    public void finirJournee() throws BudgetInsuffisant {
+    public void finirJournee() {
         this.guerisDuJour.clear();
         this.decedesDuJour.clear();
 
