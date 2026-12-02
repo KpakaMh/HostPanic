@@ -1,6 +1,7 @@
 package modele;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Représente la clinique : son budget, sa réputation, ses patients, ses soignants
@@ -10,14 +11,14 @@ import java.util.ArrayList;
  * Contributions :
  * <ul>
  *   <li>V1, Johanna Ballo : conception de la classe, constantes, attributs, constructeur,
- *       getters, modifierBudget (version de base), modifierReputation, accueillir,
- *       ajouterSoignant, affecter (version de base), payerSalaires (version de base)
- *       et règles d'aggravation et de décès.</li>
- *   <li>V1 (21/11), Mouhamadou Kpaka Adesanya : bilan du jour (patients guéris et décédés).</li>
- *   <li>V2, Mouhamadou Kpaka Adesanya : capacité d'accueil, exception BudgetInsuffisant.</li>
+ *       getters, modifierBudget, modifierReputation, accueillir, ajouterSoignant,
+ *       affecter, payerSalaires et règles d'aggravation et de décès.</li>
+ *   <li>V1 (21/11), Mouhamadou Kpaka Adesanya : bilan du jour (guéris et décédés).</li>
+ *   <li>V2, Mouhamadou Kpaka Adesanya : capacité d'accueil, exception BudgetInsuffisant,
+ *       filtre des patients disponibles, commencerJournee.</li>
  *   <li>V2, DJELGOU Hamidou : stock de médicaments, achat, soin qui consomme un médicament,
- *       finirJournee, fixerCapacite, vérification du budget dans recruter.</li>
- *   <li>V2, Dady Desire : recrutement, peutPayer.</li>
+ *       finirJournee, fixerCapacite.</li>
+ *   <li>V2, Dady Desire : recrutement.</li>
  * </ul>
  *
  * @author Johanna Ballo
@@ -28,17 +29,23 @@ import java.util.ArrayList;
  */
 public class Clinique {
 
+
     private static final int REPUTATION_DEPART = 50;
     private static final int REPUTATION_MAX = 100;
     private static final int POINTS_GUERISON = 2;
-    public static final int COUT_RECRUTEMENT = 500;
     public static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
     /**
      * Capacité normale de la clinique : avec 1 médecin et 1 infirmier au départ,
-     * elle accueille 3 patients (V2, Mouhamadou Kpaka Adesanya).
+     * elle accueille 3 patients.
      */
     public static final int CAPACITE_NORMALE = 3;
+    /**
+     * Coût d'un recrutement, en euros (section 3 du cahier).
+     *
+     * @author Mouhamadou Kpaka Adesanya
+     */
+    public static final int COUT_RECRUTEMENT = 500;
 
     private int budget;
     private int reputation;
@@ -154,16 +161,6 @@ public class Clinique {
         return new ArrayList<>(this.decedesDuJour);
     }
 
-    /**
-     * Retourne la capacité d'accueil actuelle de la clinique.
-     *
-     * @return le nombre maximum de patients accueillis en même temps
-     * @author 
-     */
-    public int getCapacite() {
-        return this.capacite;
-    }
-
     // Budget et réputation
 
     /**
@@ -183,18 +180,6 @@ public class Clinique {
                     "Budget insuffisant : votre budget est de " + this.budget + " €.");
         }
         this.budget += montant;
-    }
-
-    /**
-     * Vérifie si la clinique a assez d'argent pour payer un montant.
-     *
-     * @param montant le montant à payer, en euros
-     * @return true si le budget est supérieur ou égal au montant, false sinon
-     * @author Dady Desire
-     * @version V2
-     */
-    public boolean peutPayer(int montant) {
-        return this.budget >= montant;
     }
 
     /**
@@ -243,22 +228,21 @@ public class Clinique {
     }
 
     /**
-     * Ajoute un soignant à l'équipe de la clinique et paie le coût du recrutement
-     * (COUT_RECRUTEMENT, 500 €). Le recrutement n'a pas lieu si le soignant est null ou si le budget ne suffit pas.
+     * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
+     * Le recrutement passe par modifierBudget, donc il est refusé si le budget ne suffit pas.
+     * <p>
+     * Version de base (V2) : Dady Desire. Déduction via modifierBudget (V2) : Mouhamadou Kpaka Adesanya.
      *
      * @param s le soignant à recruter
-     * @return true si le soignant a été recruté, false sinon
-     * @throws BudgetInsuffisant si modifierBudget refuse la dépense
+     * @throws BudgetInsuffisant si le budget ne couvre pas le coût du recrutement
      * @author Dady Desire
-     * @author DJELGOU Hamidou (vérification du budget, V2)
+     * @author Mouhamadou Kpaka Adesanya
      */
-    public boolean recruter(Soignant s) throws BudgetInsuffisant {
-        if (s == null || !peutPayer(COUT_RECRUTEMENT)) {
-            return false;
+    public void recruter(Soignant s) throws BudgetInsuffisant {
+        if (s != null) {
+            this.modifierBudget(-COUT_RECRUTEMENT);
+            this.soignants.add(s);
         }
-        this.soignants.add(s);
-        modifierBudget(-COUT_RECRUTEMENT);
-        return true;
     }
 
     /**
@@ -292,11 +276,41 @@ public class Clinique {
         return possible;
     }
 
+    /**
+     * Retourne les patients qui peuvent encore recevoir une affectation aujourd'hui,
+     * c'est-à-dire ceux qui n'ont pas encore été soignés pendant la journée.
+     * Un patient affecté disparaît de cette liste dès son soin.
+     *
+     * @return la liste des patients non encore soignés aujourd'hui
+     * @author Mouhamadou Kpaka Adesanya
+     */
+    public List<Patient> getPatientsDisponibles() {
+        List<Patient> disponibles = new ArrayList<>();
+        for (Patient p : this.patients) {
+            if (!this.patientsSoignes.contains(p)) {
+                disponibles.add(p);
+            }
+        }
+        return disponibles;
+    }
+
+    /**
+     * Prépare une nouvelle journée : les soignants et les patients redeviennent disponibles.
+     * À appeler au début de chaque journée, avant la première affectation.
+     *
+     * @author Mouhamadou Kpaka Adesanya
+     */
+    public void commencerJournee() {
+        this.soignantsOccupes.clear();
+        this.patientsSoignes.clear();
+    }
+
     // Argent : médicaments et salaires
 
     /**
      * Achète une quantité d'un médicament et paie son prix.
-     * La clinique paie d'abord la quantité multipliée par le prix, puis chaque médicament acheté est ajouté une fois dans le stock.
+     * La clinique paie d'abord la quantité multipliée par le prix, puis chaque
+     * médicament acheté est ajouté une fois dans le stock.
      *
      * @param m le médicament à acheter
      * @param quantite le nombre de médicaments à acheter
@@ -313,7 +327,8 @@ public class Clinique {
     }
 
     /**
-     * Paie le salaire journalier de chaque soignant de l'équipe, qu'il ait soigné un patient ou non.
+     * Paie le salaire journalier de chaque soignant de l'équipe, qu'il ait
+     * soigné un patient ou non.
      * <p>
      * Version de base (V1) : Johanna Ballo. Déclaration throws (V2) : Mouhamadou Kpaka Adesanya.
      *
@@ -343,11 +358,14 @@ public class Clinique {
      * <p>
      * Étape 4, les guérisons et les décès. Un patient guéri rapporte la prime de sa
      * maladie et 2 points de réputation. Un patient décédé (gravité 5) coûte 500 €
-     * d'amende et 10 points de réputation. Dans les deux cas il quitte la clinique et il est rangé dans guerisDuJour ou decedesDuJour pour que Partie l'affiche.
+     * d'amende et 10 points de réputation. Dans les deux cas il quitte la clinique
+     * et il est rangé dans guerisDuJour ou decedesDuJour pour que Partie l'affiche.
      * <p>
-     * Fin de journée : soignantsOccupes et patientsSoignes sont vidées, pour que chaque soignant puisse être affecté de nouveau le lendemain.
+     * Fin de journée : soignantsOccupes et patientsSoignes sont vidées, pour que chaque
+     * soignant puisse être affecté de nouveau le lendemain.
      * <p>
-     * Les règles d'aggravation et de décès reprennent la méthode aggraverPatientsNonSoignes écrite par Johanna Ballo (V1).
+     * Les règles d'aggravation et de décès reprennent la méthode aggraverPatientsNonSoignes
+     * écrite par Johanna Ballo (V1).
      *
      * @throws BudgetInsuffisant si une prime ou une amende fait passer le budget sous 0
      * @author DJELGOU Hamidou
@@ -409,5 +427,15 @@ public class Clinique {
         if (places >= 0) {
             this.capacite = places;
         }
+    }
+
+    /**
+     * Renvoie la capacité d'accueil actuelle de la clinique.
+     *
+     * @return le nombre maximum de patients accueillis en même temps
+     * @author Mouhamadou Kpaka Adesanya
+     */
+    public int getCapacite() {
+        return this.capacite;
     }
 }

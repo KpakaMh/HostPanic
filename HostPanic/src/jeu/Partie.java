@@ -7,13 +7,14 @@ import evenements.EpidemieGrippe;
 import evenements.Evenement;
 import evenements.ReportageTV;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
 /**
  * Représente une partie de HostPanic!!.
  * <p>
- * Une partie dure 30 jours. Chaque jour, elle enchaîne les étapes
+ * Une partie dure 10 jours. Chaque jour, elle enchaîne les étapes
  * de la journée (arrivées, décisions du joueur, soins, salaires, bilan)
  * et vérifie si la partie est terminée.
  * <p>
@@ -65,7 +66,7 @@ public class Partie {
      * (15 000 €, 10 000 € ou 6 000 €) et une équipe de départ de deux soignants,
      * Dr Amadou Sow, médecin, payé 200 € par jour,
      * et Léa Martin, infirmière, payée 100 € par jour.
-     * Si le joueur tape un numéro qui n'existe pas, on lui redemande.
+     * Si le joueur tape un numéro qui n'existe pas, la difficulté Normal est choisie.
      *
      * @author DJELGOU Hamidou
      */
@@ -82,8 +83,14 @@ public class Partie {
             numero++;
         }
 
-        int choix = lireNombre(1, Difficulte.values().length);
-        difficulte = Difficulte.values()[choix - 1];   // la difficulté n°1 est à la place 0
+        int choix = clavier.nextInt();
+
+        if (choix >= 1 && choix <= Difficulte.values().length) {
+            difficulte = Difficulte.values()[choix - 1];   // la difficulté n°1 est à la place 0
+        } else {
+            System.out.println("Ce numéro n'existe pas, la difficulté NORMAL est choisie.");
+            difficulte = Difficulte.NORMAL;
+        }
         System.out.println("Difficulté " + difficulte + ", vous démarrez avec " + difficulte.getBudgetInitial() + " €.");
         clinique = new Clinique(difficulte.getBudgetInitial());
         clinique.ajouterSoignant(new Medecin("Sow", "Amadou", 200));
@@ -134,16 +141,16 @@ public class Partie {
                 recrutementPropose = true;
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
-                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT + " €"
-                        + " et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €.");
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT+ " €."
+                        + "et ajoute " + PLACES_PAR_RECRUTEMENT + " places.Le Budget " + clinique.getBudget() + " €.");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
                 System.out.println("0. Ne pas recruter");
-                int choixRecrutement = lireNombre(0, 2);
+                int choixRecrutement = clavier.nextInt();
 
-                if (choixRecrutement == 0) {
+                if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
-                } else if (clinique.getBudget() < Clinique.COUT_RECRUTEMENT) {
+                } else if (clinique.getBudget() < Clinique.POINTS_DECES) {
                     System.out.println("Budget insuffisant pour recruter.");
                 } else {
                     System.out.println("Prénom du nouveau soignant ?");
@@ -178,47 +185,46 @@ public class Partie {
         }
 
         // ----- Étape 2, le joueur choisit un patient pour chaque soignant -----
-        // Il choisit d'abord le patient, puis achète son médicament seulement s'il en manque (V2).
-        ArrayList<Patient> patients = clinique.getPatients();
-        ArrayList<Patient> patientsChoisis = new ArrayList<>();   // les patients déjà soignés aujourd'hui
-
         for (Soignant s : clinique.getSoignants()) {
-            // getTitre() donne Dr pour un médecin et Infirmier pour un infirmier (polymorphisme)
             String nomSoignant = s.getTitre() + " " + s.getPrenom() + " " + s.getNom();
+
+            // Recalculée à chaque soignant : une affectation retire le patient de la liste
+            List<Patient> disponibles = clinique.getPatientsDisponibles();
+            if (disponibles.isEmpty()) {
+                System.out.println(nomSoignant + " n'a aucun patient à soigner aujourd'hui.");
+                continue;
+            }
 
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €.");
             System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
 
-            // On affiche les patients avec un numéro qui commence à 1
             int numero = 1;
-            for (Patient p : patients) {
+            for (Patient p : disponibles) {
                 Medicament med = p.getMaladie().getMedicament();
                 System.out.println(numero + ". " + p.getPrenom() + " " + p.getNom() + " (gravité " + p.getGravite()
                         + ", " + p.getMaladie() + ", il faut " + med + ", en stock " + clinique.compterMedicaments(med) + ")");
                 numero++;
             }
 
-            int choix = lireNombre(0, patients.size());
+            int choix = clavier.nextInt();
 
-            if (choix == 0) {
+            if (choix <= 0) {
                 System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
+            } else if (choix > disponibles.size()) {
+                System.out.println("Ce numéro n'existe pas.");
             } else {
-                Patient p = patients.get(choix - 1);   // le patient n°1 est à la place 0
+                Patient p = disponibles.get(choix - 1);   // même liste que celle affichée
                 Medicament med = p.getMaladie().getMedicament();
 
-                // On vérifie d'abord que le soin est possible, pour ne pas acheter un médicament pour rien
-                if (patientsChoisis.contains(p)) {
-                    System.out.println(p.getPrenom() + " " + p.getNom() + " est déjà soigné aujourd'hui par un autre soignant.");
-                } else if (!s.peutSoigner(p)) {
+                if (!s.peutSoigner(p)) {
                     System.out.println(nomSoignant + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
                             + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
-                    // S'il n'y a plus le médicament du patient en stock, on propose de l'acheter
                     if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
-                        int quantite = lireNombre(0, 100);   // 100 au maximum par achat
+                        int quantite = clavier.nextInt();
                         if (clinique.getBudget() >= quantite * med.getPrix()) {
                             clinique.acheterMedicaments(med, quantite);
                         } else {
@@ -226,17 +232,14 @@ public class Partie {
                         }
                     }
 
-                    boolean reussi = clinique.affecter(s, p);
-                    if (reussi) {
+                    if (clinique.affecter(s, p)) {
                         System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
-                        patientsChoisis.add(p);
                     } else {
                         System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
                     }
                 }
             }
         }
-
         // ----- Étapes 3 et 4, guérisons, aggravations, décès -----
         // La clinique fait les calculs de fin de journée (méthode finirJournee de Clinique).
         clinique.finirJournee();
@@ -353,34 +356,5 @@ public class Partie {
         int score = 0;
         // À FAIRE (V3) formule du score à valider avec le groupe.
         return score;
-    }
-
-    /**
-     * Lit un nombre tapé par le joueur, entre min et max.
-     * Si le joueur tape des lettres ou un mauvais numéro, on lui redemande.
-     *
-     * @param min le plus petit nombre accepté
-     * @param max le plus grand nombre accepté
-     * @return le nombre tapé par le joueur
-     * @author DJELGOU Hamidou
-     */
-    private int lireNombre(int min, int max) {
-        int nombre = 0;
-        boolean valide = false;   // devient true quand le joueur a tapé une bonne réponse
-
-        while (!valide) {
-            if (clavier.hasNextInt()) {
-                nombre = clavier.nextInt();
-                if (nombre >= min && nombre <= max) {
-                    valide = true;
-                } else {
-                    System.out.println("Ce numéro n'existe pas, tapez un nombre entre " + min + " et " + max + ".");
-                }
-            } else {
-                clavier.next();   // on jette les lettres tapées
-                System.out.println("Ce n'est pas un nombre, tapez un nombre entre " + min + " et " + max + ".");
-            }
-        }
-        return nombre;
     }
 }

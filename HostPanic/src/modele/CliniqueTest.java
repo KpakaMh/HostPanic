@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * ils remplissent la clinique jusqu'au refus, puis vérifient le comportement
  * autour de la limite.
  *
- * @author
+ * @author J
  * @version V2
  */
 class CliniqueTest {
@@ -522,7 +522,39 @@ class CliniqueTest {
 
         assertEquals(1, c.getPatients().size());
     }
+    /**
+     * Vérifie qu'un patient déjà soigné aujourd'hui ne réapparaît pas dans les patients
+     * disponibles, et qu'un autre soignant ne peut pas le soigner le même jour.
+     *
+     * @author
+     * @throws BudgetInsuffisant si l'achat du médicament de test est impossible
+     */
+    @Test
+    void patientDejaSoigneNeReapparaitPasLeMemeJour() throws BudgetInsuffisant {
+        Clinique c = new Clinique(10000);
+        Medecin medecin = new Medecin("Sow", "Amadou", 200);
+        Infirmier infirmiere = new Infirmier("Martin", "Léa", 100);
+        c.ajouterSoignant(medecin);
+        c.ajouterSoignant(infirmiere);
 
+        Patient p = new Patient("Test", "Patient", Maladie.GRIPPE, 1);
+        assertTrue(c.accueillir(p));
+
+        // Stock suffisant pour deux soins, afin que seul le filtre "déjà soigné" soit testé
+        c.acheterMedicaments(p.getMaladie().getMedicament(), 2);
+
+        // Avant le soin, le patient est disponible
+        assertTrue(c.getPatientsDisponibles().contains(p));
+
+        // Le médecin soigne le patient
+        assertTrue(c.affecter(medecin, p));
+
+        // Après le soin, il n'apparaît plus dans la liste proposée
+        assertFalse(c.getPatientsDisponibles().contains(p));
+
+        // L'infirmière ne peut pas le soigner le même jour
+        assertFalse(c.affecter(infirmiere, p));
+    }
     /**
      * Vérifie qu'ajouterSoignant ignore une référence null.
      *
