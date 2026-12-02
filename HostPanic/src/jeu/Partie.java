@@ -7,6 +7,7 @@ import evenements.EpidemieGrippe;
 import evenements.Evenement;
 import evenements.ReportageTV;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -184,21 +185,22 @@ public class Partie {
         }
 
         // ----- Étape 2, le joueur choisit un patient pour chaque soignant -----
-        // Il choisit d'abord le patient, puis achète son médicament seulement s'il en manque (V2).
-        ArrayList<Patient> patients = clinique.getPatients();
-        ArrayList<Patient> patientsChoisis = new ArrayList<>();   // les patients déjà soignés aujourd'hui
-
         for (Soignant s : clinique.getSoignants()) {
-            // getTitre() donne Dr pour un médecin et Infirmier pour un infirmier (polymorphisme)
             String nomSoignant = s.getTitre() + " " + s.getPrenom() + " " + s.getNom();
+
+            // Recalculée à chaque soignant : une affectation retire le patient de la liste
+            List<Patient> disponibles = clinique.getPatientsDisponibles();
+            if (disponibles.isEmpty()) {
+                System.out.println(nomSoignant + " n'a aucun patient à soigner aujourd'hui.");
+                continue;
+            }
 
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €.");
             System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
 
-            // On affiche les patients avec un numéro qui commence à 1
             int numero = 1;
-            for (Patient p : patients) {
+            for (Patient p : disponibles) {
                 Medicament med = p.getMaladie().getMedicament();
                 System.out.println(numero + ". " + p.getPrenom() + " " + p.getNom() + " (gravité " + p.getGravite()
                         + ", " + p.getMaladie() + ", il faut " + med + ", en stock " + clinique.compterMedicaments(med) + ")");
@@ -209,20 +211,16 @@ public class Partie {
 
             if (choix <= 0) {
                 System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
-            } else if (choix > patients.size()) {
+            } else if (choix > disponibles.size()) {
                 System.out.println("Ce numéro n'existe pas.");
             } else {
-                Patient p = patients.get(choix - 1);   // le patient n°1 est à la place 0
+                Patient p = disponibles.get(choix - 1);   // même liste que celle affichée
                 Medicament med = p.getMaladie().getMedicament();
 
-                // On vérifie d'abord que le soin est possible, pour ne pas acheter un médicament pour rien
-                if (patientsChoisis.contains(p)) {
-                    System.out.println(p.getPrenom() + " " + p.getNom() + " est déjà soigné aujourd'hui par un autre soignant.");
-                } else if (!s.peutSoigner(p)) {
+                if (!s.peutSoigner(p)) {
                     System.out.println(nomSoignant + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
                             + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
-                    // S'il n'y a plus le médicament du patient en stock, on propose de l'acheter
                     if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
@@ -234,17 +232,14 @@ public class Partie {
                         }
                     }
 
-                    boolean reussi = clinique.affecter(s, p);
-                    if (reussi) {
+                    if (clinique.affecter(s, p)) {
                         System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
-                        patientsChoisis.add(p);
                     } else {
                         System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
                     }
                 }
             }
         }
-
         // ----- Étapes 3 et 4, guérisons, aggravations, décès -----
         // La clinique fait les calculs de fin de journée (méthode finirJournee de Clinique).
         clinique.finirJournee();
