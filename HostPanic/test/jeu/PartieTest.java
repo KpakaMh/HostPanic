@@ -2,7 +2,6 @@ package jeu;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
-
 import evenements.Evenement;
 import java.io.ByteArrayInputStream;
 
@@ -24,7 +23,7 @@ public class PartieTest {
     /** Avant chaque test, une nouvelle partie en difficulté NORMAL. */
     @BeforeEach
     public void preparer() {
-        System.setIn(new ByteArrayInputStream("2\n".getBytes()));
+        System.setIn(new ByteArrayInputStream("2\n".getBytes()));//
         partie = new Partie();
     }
 
