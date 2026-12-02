@@ -14,6 +14,7 @@ public class Clinique {
     private static final int REPUTATION_DEPART = 50;  
     private static final int REPUTATION_MAX = 100;
     private static final int POINTS_GUERISON = 2;
+    public static final int COUT_RECRUTEMENT = 500;
     public static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
     /** Capacité normale de la clinique. Au départ, avec 1 médecin et 1 infirmier, elle peut accueillir 3 patients. */
@@ -177,7 +178,7 @@ public Clinique(int budgetInitial) {
      * @author Dady Desire
      * @author DJELGOU Hamidou (vérification du budget, V2)
      */
-    public boolean recruter(Soignant s) {
+    public boolean recruter(Soignant s) throws BudgetInsuffisant {
     if (s == null || !peutPayer(COUT_RECRUTEMENT)) {
         return false;
     }
@@ -212,17 +213,6 @@ public Clinique(int budgetInitial) {
         return possible; //Si toutes ces conditions sont vraies en même temps, la variable possible prend la valeur true, et l'affectation peut avoir lieu.
     }
 
-    /**
-     * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
-     * @author Dady Desire
-     * @param s le soignant à recruter
-     */
-    public void recruter(Soignant s) {
-        if (s != null) {
-            this.soignants.add(s);
-            this.budget -= 500; // Coût d'un recrutement : 500 €
-        }
-    }
 
     /**
      * Achète une quantité d'un médicament et paie son prix.

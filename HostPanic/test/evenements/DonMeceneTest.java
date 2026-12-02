@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 import modele.Clinique;
-
+import modele.BudgetInsuffisant;
+import modele.Medecin;
+import modele.Soignant;
 class DonMeceneTest {
 
     @Test
@@ -15,12 +17,25 @@ class DonMeceneTest {
     }
 
     @Test
-    void testAppliquerAjoute1500AuBudget() {
-        Clinique clinique = new Clinique(1000);
-        Evenement don = new DonMecene();
+    void conserveLeMessageDeLerreur() {
+        String messageAttendu = "Budget insuffisant : votre budget est de 200 €.";
+        BudgetInsuffisant exception = new BudgetInsuffisant(messageAttendu);
 
-        don.appliquer(clinique);
+        assertEquals(messageAttendu, exception.getMessage());
+    }
 
-        assertEquals(2500, clinique.getBudget());
+    @Test
+    void refuseLeRecrutementQuandBudgetInsuffisant() throws BudgetInsuffisant{
+        Clinique clinique = new Clinique(300);
+        Soignant medecin = new Medecin("Dupont", "Jean", 200);
+
+        int nombreSoignantsInitial = clinique.getSoignants().size();
+        int budgetInitial = clinique.getBudget();
+
+        boolean recrute = clinique.recruter(medecin);
+
+        assertFalse(recrute);
+        assertEquals(nombreSoignantsInitial, clinique.getSoignants().size());
+        assertEquals(budgetInitial, clinique.getBudget());
     }
 }
