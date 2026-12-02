@@ -283,7 +283,7 @@ public class Partie {
         // Si la partie vient de se terminer, on annonce le résultat
         if (estTerminee()) {
             System.out.println();
-            if (jour > 30 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
+            if (jour > 15 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
                 System.out.println("VICTOIRE ! Votre clinique a tenu 30 jours.");
             } else {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
