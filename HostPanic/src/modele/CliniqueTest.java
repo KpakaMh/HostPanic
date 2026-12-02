@@ -274,17 +274,18 @@ class CliniqueTest {
     }
 
     /**
-     * Vérifie qu'une dépense plus grande que le budget lance BudgetInsuffisant
-     * et laisse le budget inchangé.
+     * Vérifie qu'une dépense plus grande que le budget fait passer le budget sous 0
+     * (la clinique a alors fait faillite).
      *
      * @author Johanna Ballo
+     * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void depenseTropGrandeLanceBudgetInsuffisantEtLeBudgetNeBougePas() {
+    void depenseTropGrandeFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(10000);
 
-        assertThrows(BudgetInsuffisant.class, () -> c.modifierBudget(-20000));
-        assertEquals(10000, c.getBudget());
+        c.modifierBudget(-20000);
+        assertEquals(-10000, c.getBudget());
     }
 
     /**
@@ -305,7 +306,7 @@ class CliniqueTest {
     }
 
     /**
-     * Vérifie qu'un achat sans assez d'argent lance BudgetInsuffisant
+     * Vérifie qu'un achat sans assez d'argent est refusé
      * et ne change ni le stock ni le budget.
      *
      * @author Johanna Ballo
@@ -315,7 +316,7 @@ class CliniqueTest {
         Medicament m = GRIPPE.getMedicament();
         Clinique c = new Clinique(m.getPrix() - 1);
 
-        assertThrows(BudgetInsuffisant.class, () -> c.acheterMedicaments(m, 1));
+        c.acheterMedicaments(m, 1);
         assertEquals(0, c.compterMedicaments(m));
         assertEquals(m.getPrix() - 1, c.getBudget());
     }
@@ -431,32 +432,36 @@ class CliniqueTest {
     // ==================================================================
 
     /**
-     * Vérifie que payerSalaires lance BudgetInsuffisant quand le budget ne couvre
-     * pas les salaires, et que le budget reste inchangé.
+     * Vérifie que payerSalaires paie toujours les salaires, même si le budget
+     * passe sous 0 (faillite).
      *
      * @author Johanna Ballo
+     * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void payerSalairesSansAssezDArgentLanceBudgetInsuffisant() {
+    void payerSalairesSansAssezDArgentFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(100);
         c.ajouterSoignant(unMedecin());
+        int salaire = unMedecin().getSalaire();
 
-        assertThrows(BudgetInsuffisant.class, () -> c.payerSalaires());
-        assertEquals(100, c.getBudget());
+        c.payerSalaires();
+        assertEquals(100 - salaire, c.getBudget());
     }
 
     /**
-     * Vérifie que finirJournee lance BudgetInsuffisant quand l'amende d'un décès
-     * dépasse le budget.
+     * Vérifie que l'amende d'un décès est toujours payée, même si elle fait passer
+     * le budget sous 0 (faillite).
      *
      * @author Johanna Ballo
+     * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void finirJourneeLanceBudgetInsuffisantSiLAmendeDepasseLeBudget() {
+    void finirJourneeAmendeFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(100);
         c.accueillir(new Patient("Paul", "P", GRIPPE, 4));
 
-        assertThrows(BudgetInsuffisant.class, () -> c.finirJournee());
+        c.finirJournee();
+        assertEquals(100 - 500, c.getBudget());
     }
 
     /**

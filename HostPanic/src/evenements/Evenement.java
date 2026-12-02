@@ -1,6 +1,5 @@
 package evenements;
 
-import modele.BudgetInsuffisant;
 import modele.Clinique;
 
 /**
@@ -27,7 +26,6 @@ public abstract class Evenement {
      * Appelé par le constructeur de chaque classe fille, via {@code super(...)}.
      *
      * @param description le texte affiché au joueur
-     * @author
      */
     public Evenement(String description) {
         this.description = description;
@@ -37,7 +35,6 @@ public abstract class Evenement {
      * Renvoie le texte affiché au joueur quand l'événement survient.
      *
      * @return la description de l'événement
-     * @author
      */
     public String getDescription() {
         return description;
@@ -50,7 +47,6 @@ public abstract class Evenement {
      * ni affichage ni lecture au clavier.
      *
      * @param c la clinique concernée par l'événement
-     * @author
      */
-    public abstract void appliquer(Clinique c) throws BudgetInsuffisant;
+    public abstract void appliquer(Clinique c);
 }

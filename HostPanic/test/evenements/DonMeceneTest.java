@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 import modele.Clinique;
-import modele.BudgetInsuffisant;
 
 class DonMeceneTest {
 
@@ -16,7 +15,7 @@ class DonMeceneTest {
     }
 
     @Test
-    void testAppliquerAjoute1500AuBudget() throws BudgetInsuffisant{
+    void testAppliquerAjoute1500AuBudget() {
         Clinique clinique = new Clinique(1000);
         Evenement don = new DonMecene();
 
