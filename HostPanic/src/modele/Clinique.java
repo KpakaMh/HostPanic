@@ -14,7 +14,7 @@ public class Clinique {
     private static final int REPUTATION_DEPART = 50;  
     private static final int REPUTATION_MAX = 100;
     private static final int POINTS_GUERISON = 2;
-    private static final int POINTS_DECES = 10;
+    public static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
     /** Capacité normale de la clinique. Au départ, avec 1 médecin et 1 infirmier, elle peut accueillir 3 patients. */
     public static final int CAPACITE_NORMALE = 3;
@@ -323,4 +323,7 @@ public Clinique(int budgetInitial) {
             this.capacite = places;
         }
     }
+
+    public int getCapacite() {
+    return capacite;}
 }
