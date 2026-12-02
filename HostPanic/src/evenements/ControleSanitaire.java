@@ -16,22 +16,35 @@ public class ControleSanitaire extends Evenement {
 
     private static final int AMENDE = -300;
     private static final int GAIN_REPUTATION = 10;
-    private final Random random;
+
+    /** true si le contrôle est réussi, false s'il donne une amende. */
+    private final boolean reussi;
+
 
     /**
-     * Constructeur permettant de créer un
-     * nouveau contrôle sanitaire pouvant
-     * donner une amende ou un gain de réputation
-     * aléatoirement.
-     *
-     * 
+     * Crée un contrôle sanitaire dont le résultat est tiré au hasard,
+     * avec une chance sur deux d'être réussi.
+     * Le résultat du tirage est transmis au second constructeur.
      */
     public ControleSanitaire() {
-        super("Contrôle sanitaire : vous devez nettoyer l'hôpital");
-        this.random = new Random();
+        this(new Random().nextBoolean());
     }
 
-    
+    /**
+     * Termine la création du contrôle sanitaire à partir du résultat reçu :
+     * choisit la description affichée au joueur et range le résultat,
+     * qui sera appliqué à la clinique par {@link #appliquer(Clinique)}.
+     *
+     * @author FANGNON Akouavi
+     * @param reussi true si le contrôle est réussi (gain de réputation), false s'il donne une amende
+     */
+    public ControleSanitaire(boolean reussi) {
+        super(reussi
+                ? "Contrôle sanitaire favorable : +10 de réputation."
+                : "Contrôle sanitaire défavorable : amende de 300 € ; vous devez nettoyer l'hopital.");
+        this.reussi = reussi;
+    }
+
 
     /**
      * @param c qui correspond à la clinique
@@ -43,7 +56,7 @@ public class ControleSanitaire extends Evenement {
      */
     @Override
     public void appliquer(Clinique c) throws BudgetInsuffisant {
-        if (this.random.nextBoolean()) {
+        if (this.reussi) {
             c.modifierReputation(GAIN_REPUTATION);
         } else {
             c.modifierBudget(AMENDE);
