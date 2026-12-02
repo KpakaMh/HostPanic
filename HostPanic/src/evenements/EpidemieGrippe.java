@@ -53,6 +53,6 @@ public class EpidemieGrippe extends Evenement {
             c.accueillir(p);
         }
         // Après l'épidémie, on retire ces places en plus
-        c.diminuerCapacite(PLACES_EPIDEMIE);
+        c.augmenterCapacite(-PLACES_EPIDEMIE);
     }
 }
