@@ -283,8 +283,8 @@ public class Partie {
         // Si la partie vient de se terminer, on annonce le résultat
         if (estTerminee()) {
             System.out.println();
-            if (jour > 15 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
-                System.out.println("VICTOIRE ! Votre clinique a tenu 30 jours.");
+            if (jour > 10 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
+                System.out.println("VICTOIRE ! Votre clinique a tenu 10 jours.");
             } else {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
             }
@@ -328,7 +328,7 @@ public class Partie {
     /**
      * Indique si la partie est finie.
      * <p>
-     * La partie s'arrête dès que les 30 jours sont passés, que la clinique a fait faillite
+     * La partie s'arrête dès que les 10 jours sont passés, que la clinique a fait faillite
      * (budget sous 0), ou que la réputation de la clinique est tombée à 0.
      * Cette méthode dit seulement si c'est fini, pas si le joueur a gagné.
      * Elle est utilisée par Main pour savoir quand arrêter de jouer des journées.
@@ -337,7 +337,7 @@ public class Partie {
      * @author DJELGOU Hamidou
      */
     public boolean estTerminee() {
-        return jour > 30 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
+        return jour > 10 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
     }
 
     /**

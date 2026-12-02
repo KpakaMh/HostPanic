@@ -44,9 +44,9 @@ public class Main {
         System.out.println("║           Gestion de Clinique              ║");
         System.out.println("╚════════════════════════════════════════════╝");
         System.out.println();
-        System.out.println("Bienvenue ! Vous allez diriger une clinique pendant 30 jours.");
+        System.out.println("Bienvenue ! Vous allez diriger une clinique pendant 10  jours.");
         System.out.println("Soignez les patients, gérez votre équipe et votre budget.");
-        System.out.println("Objectif : Atteindre le jour 30 avec un budget positif et une réputation > 0.");
+        System.out.println("Objectif : Atteindre le jour 10 avec un budget positif et une réputation > 0.");
         System.out.println();
     }
 }
