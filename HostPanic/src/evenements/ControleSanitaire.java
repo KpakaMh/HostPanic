@@ -2,7 +2,6 @@ package evenements;
 
 import java.util.Random;
 import modele.Clinique;
-import modele.BudgetInsuffisant;
 
 /**
  * Représente la classe ControleSanitaire, un événement
@@ -23,28 +22,25 @@ public class ControleSanitaire extends Evenement {
      * donner une amende ou un gain de réputation
      * aléatoirement.
      *
-     * @param Description ce que fait l'événement
+     * 
      */
-    public ControleSanitaire(String Description) {
-        super(Description);
+    public ControleSanitaire() {
+        super("Contrôle sanitaire : vous devez nettoyer l'hôpital");
         this.random = new Random();
     }
 
-    @Override
-    public String getDescription() {
-        return "controle sanitaire vous devez nettoyer l'hopital";
-    }
+    
 
     /**
      * @param c qui correspond à la clinique
      * - pour V1 au hasard, voir après :
-     * - réécrire des caractères ex (ZQSSSDDDZZQ) dans un temps donné
+     * - réécrire des caractères ex ("hopital") dans un temps donné
      * - gagner => réputation
      * - perdre => amende
      * - nombre à faire en fonction de la difficulté
      */
     @Override
-    public void appliquer(Clinique c) throws BudgetInsuffisant{
+    public void appliquer(Clinique c) {
         if (this.random.nextBoolean()) {
             c.modifierReputation(GAIN_REPUTATION);
         } else {

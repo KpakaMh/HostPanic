@@ -3,5 +3,6 @@
     "java.project.referencedLibraries": [
         "**/lib/**/*.jar",
         "test-lib/**/*.jar"
-    ]
+    ],
+    "java.debug.settings.onBuildFailureProceed": true
 }

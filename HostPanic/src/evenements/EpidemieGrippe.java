@@ -1,6 +1,5 @@
 package evenements;
 
-import evenements.Evenement;
 import modele.Clinique;
 import modele.Maladie;
 import modele.Patient;
@@ -24,6 +23,7 @@ public class EpidemieGrippe extends Evenement {
 
     /** Places en plus dans la clinique le temps de l'épidémie (5 patients au lieu de 3). */
     private static final int PLACES_EPIDEMIE = NB_PATIENTS - Clinique.CAPACITE_NORMALE;
+
     /**
      * Crée l'événement « épidémie de grippe ».
      *
@@ -54,5 +54,5 @@ public class EpidemieGrippe extends Evenement {
         }
         // Après l'épidémie, on retire ces places en plus
         c.augmenterCapacite(-PLACES_EPIDEMIE);
-        }
     }
+}
