@@ -65,7 +65,7 @@ public class Partie {
      * (15 000 €, 10 000 € ou 6 000 €) et une équipe de départ de deux soignants,
      * Dr Amadou Sow, médecin, payé 200 € par jour,
      * et Léa Martin, infirmière, payée 100 € par jour.
-     * Si le joueur tape un numéro qui n'existe pas, on lui redemande.
+     * Si le joueur tape un numéro qui n'existe pas, la difficulté Normal est choisie.
      *
      * @author DJELGOU Hamidou
      */
@@ -82,8 +82,14 @@ public class Partie {
             numero++;
         }
 
-        int choix = lireNombre(1, Difficulte.values().length);
-        difficulte = Difficulte.values()[choix - 1];   // la difficulté n°1 est à la place 0
+        int choix = clavier.nextInt();
+
+        if (choix >= 1 && choix <= Difficulte.values().length) {
+            difficulte = Difficulte.values()[choix - 1];   // la difficulté n°1 est à la place 0
+        } else {
+            System.out.println("Ce numéro n'existe pas, la difficulté NORMAL est choisie.");
+            difficulte = Difficulte.NORMAL;
+        }
         System.out.println("Difficulté " + difficulte + ", vous démarrez avec " + difficulte.getBudgetInitial() + " €.");
         clinique = new Clinique(difficulte.getBudgetInitial());
         clinique.ajouterSoignant(new Medecin("Sow", "Amadou", 200));
@@ -139,9 +145,9 @@ public class Partie {
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
                 System.out.println("0. Ne pas recruter");
-                int choixRecrutement = lireNombre(0, 2);
+                int choixRecrutement = clavier.nextInt();
 
-                if (choixRecrutement == 0) {
+                if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
                 } else if (clinique.getBudget() < Clinique.POINTS_DECES) {
                     System.out.println("Budget insuffisant pour recruter.");
@@ -199,10 +205,12 @@ public class Partie {
                 numero++;
             }
 
-            int choix = lireNombre(0, patients.size());
+            int choix = clavier.nextInt();
 
-            if (choix == 0) {
+            if (choix <= 0) {
                 System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
+            } else if (choix > patients.size()) {
+                System.out.println("Ce numéro n'existe pas.");
             } else {
                 Patient p = patients.get(choix - 1);   // le patient n°1 est à la place 0
                 Medicament med = p.getMaladie().getMedicament();
@@ -218,7 +226,7 @@ public class Partie {
                     if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
-                        int quantite = lireNombre(0, 100);   // 100 au maximum par achat
+                        int quantite = clavier.nextInt();
                         if (clinique.getBudget() >= quantite * med.getPrix()) {
                             clinique.acheterMedicaments(med, quantite);
                         } else {
@@ -337,7 +345,7 @@ public class Partie {
      * @author DJELGOU Hamidou
      */
     public boolean estTerminee() {
-        return jour > 30 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
+        return jour >= 3 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
     }
 
     /**
@@ -353,34 +361,5 @@ public class Partie {
         int score = 0;
         // À FAIRE (V3) formule du score à valider avec le groupe.
         return score;
-    }
-
-    /**
-     * Lit un nombre tapé par le joueur, entre min et max.
-     * Si le joueur tape des lettres ou un mauvais numéro, on lui redemande.
-     *
-     * @param min le plus petit nombre accepté
-     * @param max le plus grand nombre accepté
-     * @return le nombre tapé par le joueur
-     * @author DJELGOU Hamidou
-     */
-    private int lireNombre(int min, int max) {
-        int nombre = 0;
-        boolean valide = false;   // devient true quand le joueur a tapé une bonne réponse
-
-        while (!valide) {
-            if (clavier.hasNextInt()) {
-                nombre = clavier.nextInt();
-                if (nombre >= min && nombre <= max) {
-                    valide = true;
-                } else {
-                    System.out.println("Ce numéro n'existe pas, tapez un nombre entre " + min + " et " + max + ".");
-                }
-            } else {
-                clavier.next();   // on jette les lettres tapées
-                System.out.println("Ce n'est pas un nombre, tapez un nombre entre " + min + " et " + max + ".");
-            }
-        }
-        return nombre;
     }
 }
