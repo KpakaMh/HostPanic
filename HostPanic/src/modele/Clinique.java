@@ -158,8 +158,33 @@ public Clinique(int budgetInitial) {
             this.soignants.add(s);
         }
     }
-
-
+    /**
+    * Vérifie si la clinique a assez d'argent pour payer un montant.
+    *
+    * @param montant le montant à payer, en euros
+    * @return true si le budget est supérieur ou égal au montant, false sinon
+    * @author Dady Desire
+    * @version V2
+    */
+    public boolean peutPayer(int montant) {
+    return this.budget >= montant;
+    }
+    /**
+     * Ajoute un soignant à l'équipe de la clinique et paie le coût du recrutement (500 €).
+     * Le recrutement n'a pas lieu si le budget ne suffit pas.
+     *
+     * @param s le soignant à recruter
+     * @author Dady Desire
+     * @author DJELGOU Hamidou (vérification du budget, V2)
+     */
+    public boolean recruter(Soignant s) {
+    if (s == null || !peutPayer(COUT_RECRUTEMENT)) {
+        return false;
+    }
+    this.soignants.add(s);
+    modifierBudget(-COUT_RECRUTEMENT);
+    return true;
+}
     /**
      * Affecte un soignant à un patient pour la journée.
      * L'affectation réussit si le soignant et le patient font partie de la clinique, ne sont pas déjà pris aujourd'hui, et si le soignant peut soigner ce patient. Le patient reçoit alors un soin.
