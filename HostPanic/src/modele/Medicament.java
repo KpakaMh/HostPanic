@@ -7,6 +7,7 @@ package modele;
  * Pour l'instant, tous les médicaments coûtent 50 € (règle de la feuille de route),
  * mais chacun garde son propre prix pour pouvoir le changer plus tard.
  *
+ * @author FANGNON Akouavi (rajout de 6 autres medicaments)
  * @author DJELGOU Hamidou
  * @version V2
  */
