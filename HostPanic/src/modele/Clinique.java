@@ -14,6 +14,7 @@ public class Clinique {
     private static final int REPUTATION_DEPART = 50;  
     private static final int REPUTATION_MAX = 100;
     private static final int POINTS_GUERISON = 2;
+    public static final int COUT_RECRUTEMENT = 500;
     public static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
     /** Capacité normale de la clinique. Au départ, avec 1 médecin et 1 infirmier, elle peut accueillir 3 patients. */
@@ -158,8 +159,33 @@ public Clinique(int budgetInitial) {
             this.soignants.add(s);
         }
     }
-
-
+    /**
+    * Vérifie si la clinique a assez d'argent pour payer un montant.
+    *
+    * @param montant le montant à payer, en euros
+    * @return true si le budget est supérieur ou égal au montant, false sinon
+    * @author Dady Desire
+    * @version V2
+    */
+    public boolean peutPayer(int montant) {
+    return this.budget >= montant;
+    }
+    /**
+     * Ajoute un soignant à l'équipe de la clinique et paie le coût du recrutement (500 €).
+     * Le recrutement n'a pas lieu si le budget ne suffit pas.
+     *
+     * @param s le soignant à recruter
+     * @author Dady Desire
+     * @author DJELGOU Hamidou (vérification du budget, V2)
+     */
+    public boolean recruter(Soignant s) throws BudgetInsuffisant {
+    if (s == null || !peutPayer(COUT_RECRUTEMENT)) {
+        return false;
+    }
+    this.soignants.add(s);
+    modifierBudget(-COUT_RECRUTEMENT);
+    return true;
+}
     /**
      * Affecte un soignant à un patient pour la journée.
      * L'affectation réussit si le soignant et le patient font partie de la clinique, ne sont pas déjà pris aujourd'hui, et si le soignant peut soigner ce patient. Le patient reçoit alors un soin.
@@ -187,17 +213,6 @@ public Clinique(int budgetInitial) {
         return possible; //Si toutes ces conditions sont vraies en même temps, la variable possible prend la valeur true, et l'affectation peut avoir lieu.
     }
 
-    /**
-     * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
-     * @author Dady Desire
-     * @param s le soignant à recruter
-     */
-    public void recruter(Soignant s) {
-        if (s != null) {
-            this.soignants.add(s);
-            this.budget -= 500; // Coût d'un recrutement : 500 €
-        }
-    }
 
     /**
      * Achète une quantité d'un médicament et paie son prix.
