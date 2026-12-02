@@ -226,12 +226,12 @@ public class Clinique {
      * @param s le soignant à recruter
      * @author Dady Desire
      */
-    public void recruter(Soignant s) {
-        if (s != null) {
-            this.soignants.add(s);
-            this.budget -= 500; // Coût d'un recrutement : 500 €
-        }
+ public void recruter(Soignant s) throws BudgetInsuffisant {
+    if (s != null) {
+        this.modifierBudget(-500); // Vérifie et déduit d'abord les 500 €
+        this.soignants.add(s);
     }
+}
 
     /**
      * Affecte un soignant à un patient pour la journée.

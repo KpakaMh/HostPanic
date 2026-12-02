@@ -139,7 +139,7 @@ public class Partie {
      *
      * @author DJELGOU Hamidou
      */
-    public void jouerJournee() {
+    public void jouerJournee() throws BudgetInsuffisant {
         System.out.println();
         System.out.println("========== Jour " + jour + " ==========");
 
