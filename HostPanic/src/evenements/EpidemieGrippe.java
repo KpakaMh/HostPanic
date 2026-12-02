@@ -1,58 +1,58 @@
 package evenements;
 
+import java.util.Random;
 import modele.Clinique;
 import modele.Maladie;
 import modele.Patient;
 
-import static modele.Maladie.GRIPPE;
-
 /**
- * Épidémie de grippe : cinq patients grippés arrivent d'un coup à la clinique.
+ * Épidémie de grippe : jusqu'à cinq patients grippés arrivent d'un coup à la clinique.
  * <p>
- * Cet événement est le seul à créer des patients avec une maladie imposée
- * (la grippe). Les patients sont ensuite accueillis par la méthode
- * {@link Clinique#accueillir(Patient)}.
+ * Le nombre de patients est limité à la capacité totale de la clinique :
+ * l'épidémie ne peut pas faire entrer plus de patients que l'hôpital n'en accueille.
+ * Chaque patient a une gravité tirée au hasard entre 1 et 4. La grippe dure
+ * 1 jour : chaque patient guérit donc au premier soin.
  *
  * @author
  * @version V2
  */
 public class EpidemieGrippe extends Evenement {
 
-    /** Nombre de patients grippés qui arrivent d'un coup. Valeur fixe. */
+    /** Nombre de patients grippés qui arrivent d'un coup, si la capacité le permet. Valeur fixe. */
     private static final int NB_PATIENTS = 5;
 
-    /** Places en plus dans la clinique le temps de l'épidémie (5 patients au lieu de 3). */
-    private static final int PLACES_EPIDEMIE = NB_PATIENTS - Clinique.CAPACITE_NORMALE;
+    /** Noms possibles des patients de l'épidémie. */
+    private static final String[] NOMS = {"Martin", "Bernard", "Dubois", "Diallo", "Moreau"};
+
+    /** Prénoms possibles des patients de l'épidémie. */
+    private static final String[] PRENOMS = {"Awa", "Paul", "Lina", "Hugo", "Emma"};
+
+    /** Générateur de hasard pour les noms et les gravités. */
+    private static final Random HASARD = new Random();
 
     /**
      * Crée l'événement « épidémie de grippe ».
      *
-     * @author Mouhamadou Kpaka
+     * @author
      */
     public EpidemieGrippe() {
-        super("Une épidémie de grippe frappe la ville : cinq patients arrivent.");
+        super("Une épidémie de grippe frappe la ville : des patients arrivent.");
     }
 
     /**
-     * Crée cinq patients atteints de la grippe et les accueille dans la clinique.
-     * <p>
-     * La création passe par le constructeur de {@link Patient} qui impose
-     * la maladie. La clinique se charge ensuite de les enregistrer.
+     * Fait arriver min(5, capacité) patients grippés dans la clinique.
      *
      * @param c la clinique qui accueille les patients
      * @author
      */
-
     @Override
     public void appliquer(Clinique c) {
-        // Pendant l'épidémie, la clinique a 2 places de plus (3 + 2 = 5 au départ).
-        // On ajoute des places au lieu de fixer la capacité à 5, pour garder les places gagnées en recrutant.
-        c.augmenterCapacite(PLACES_EPIDEMIE);
-        for (int i = 0; i < NB_PATIENTS; i++) {
-            Patient p = new Patient("p", "P", GRIPPE, 2);
-            c.accueillir(p);
+        int nombre = Math.min(NB_PATIENTS, c.getCapacite());
+        for (int i = 0; i < nombre; i++) {
+            String nom = NOMS[HASARD.nextInt(NOMS.length)];
+            String prenom = PRENOMS[HASARD.nextInt(PRENOMS.length)];
+            int gravite = 1 + HASARD.nextInt(Patient.GRAVITE_MAX_ARRIVEE);
+            c.accueillir(new Patient(nom, prenom, Maladie.GRIPPE, gravite));
         }
-        // Après l'épidémie, on retire ces places en plus
-        c.augmenterCapacite(-PLACES_EPIDEMIE);
     }
 }

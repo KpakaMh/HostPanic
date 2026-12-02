@@ -281,7 +281,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void depenseTropGrandeFaitPasserLeBudgetSousZero() {
+    void depenseTropGrandeFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
         Clinique c = new Clinique(10000);
 
         c.modifierBudget(-20000);
@@ -312,7 +312,7 @@ class CliniqueTest {
      * @author Johanna Ballo
      */
     @Test
-    void acheterSansAssezDArgentEstRefuse() {
+    void acheterSansAssezDArgentEstRefuse() throws BudgetInsuffisant {
         Medicament m = GRIPPE.getMedicament();
         Clinique c = new Clinique(m.getPrix() - 1);
 
@@ -439,7 +439,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void payerSalairesSansAssezDArgentFaitPasserLeBudgetSousZero() {
+    void payerSalairesSansAssezDArgentFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
         Clinique c = new Clinique(100);
         c.ajouterSoignant(unMedecin());
         int salaire = unMedecin().getSalaire();
@@ -456,7 +456,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void finirJourneeAmendeFaitPasserLeBudgetSousZero() {
+    void finirJourneeAmendeFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
         Clinique c = new Clinique(100);
         c.accueillir(new Patient("Paul", "P", GRIPPE, 4));
 

@@ -1,12 +1,6 @@
 package jeu;
 
-import modele.Clinique;
-import modele.Difficulte;
-import modele.Infirmier;
-import modele.Medecin;
-import modele.Medicament;
-import modele.Patient;
-import modele.Soignant;
+import modele.*;
 import evenements.ControleSanitaire;
 import evenements.DonMecene;
 import evenements.EpidemieGrippe;
@@ -128,7 +122,7 @@ public class Partie {
      *
      * @author DJELGOU Hamidou
      */
-    public void jouerJournee() {
+    public void jouerJournee() throws BudgetInsuffisant {
         System.out.println();
         System.out.println("========== Jour " + jour + " ==========");
 
@@ -146,7 +140,7 @@ public class Partie {
                 recrutementPropose = true;
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
-                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.POINTS_DECES
                         + " € et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €.");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
@@ -155,7 +149,7 @@ public class Partie {
 
                 if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
-                } else if (clinique.getBudget() < Clinique.COUT_RECRUTEMENT) {
+                } else if (clinique.getBudget() < Clinique.POINTS_DECES) {
                     System.out.println("Budget insuffisant pour recruter.");
                 } else {
                     System.out.println("Prénom du nouveau soignant ?");

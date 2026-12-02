@@ -1,6 +1,8 @@
 package evenements;
 
 import java.util.Random;
+
+import modele.BudgetInsuffisant;
 import modele.Clinique;
 
 /**
@@ -40,7 +42,7 @@ public class ControleSanitaire extends Evenement {
      * - nombre à faire en fonction de la difficulté
      */
     @Override
-    public void appliquer(Clinique c) {
+    public void appliquer(Clinique c) throws BudgetInsuffisant {
         if (this.random.nextBoolean()) {
             c.modifierReputation(GAIN_REPUTATION);
         } else {
