@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * ils remplissent la clinique jusqu'au refus, puis vérifient le comportement
  * autour de la limite.
  *
- * @author
+ * @author J
  * @version V2
  */
 class CliniqueTest {

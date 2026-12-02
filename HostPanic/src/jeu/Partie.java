@@ -141,7 +141,7 @@ public class Partie {
                 recrutementPropose = true;
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
-                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT + " €."
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT+ " €."
                         + "et ajoute " + PLACES_PAR_RECRUTEMENT + " places.Le Budget " + clinique.getBudget() + " €.");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
