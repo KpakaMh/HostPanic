@@ -13,7 +13,7 @@ import java.util.ArrayList;
  *       getters, modifierBudget, modifierReputation, accueillir, ajouterSoignant,
  *       affecter, payerSalaires et règles d'aggravation et de décès.</li>
  *   <li>V1 (21/11), Mouhamadou Kpaka Adesanya : bilan du jour (guéris et décédés).</li>
- *   <li>V2, Mouhamadou Kpaka Adesanya : capacité d'accueil, exception BudgetInsuffisant.</li>
+ *   <li>V2, Mouhamadou Kpaka Adesanya : capacité d'accueil.</li>
  *   <li>V2, DJELGOU Hamidou : stock de médicaments, achat, soin qui consomme un médicament,
  *       finirJournee, fixerCapacite.</li>
  *   <li>V2, Dady Desire : recrutement.</li>
@@ -33,6 +33,8 @@ public class Clinique {
     private static final int POINTS_GUERISON = 2;
     private static final int POINTS_DECES = 10;
     private static final int AMENDE_DECES = 500;
+    /** Le coût d'un recrutement, en euros. */
+    public static final int COUT_RECRUTEMENT = 500;
     /**
      * Capacité normale de la clinique : avec 1 médecin et 1 infirmier au départ,
      * elle accueille 3 patients.
@@ -156,21 +158,14 @@ public class Clinique {
     // Budget et réputation
 
     /**
-     * Ajoute ou retire de l'argent au budget. Une dépense qui rendrait le budget
-     * négatif est refusée : le budget ne change pas et l'exception est lancée.
-     * <p>
-     * Version de base (V1) : Johanna Ballo. Exception BudgetInsuffisant (V2) : Mouhamadou Kpaka Adesanya.
+     * Ajoute ou retire de l'argent au budget.
+     * Le budget peut passer sous 0 (salaires ou amende impossibles à payer).
+     * Dans ce cas la clinique a fait faillite, et Partie annonce la défaite.
      *
      * @param montant le montant à ajouter (négatif pour retirer)
-     * @throws BudgetInsuffisant si le budget deviendrait négatif
      * @author Johanna Ballo
-     * @author Mouhamadou Kpaka Adesanya
      */
-    public void modifierBudget(int montant) throws BudgetInsuffisant {
-        if (this.budget + montant < 0) {
-            throw new BudgetInsuffisant(
-                    "Budget insuffisant : votre budget est de " + this.budget + " €.");
-        }
+    public void modifierBudget(int montant) {
         this.budget += montant;
     }
 
@@ -220,16 +215,17 @@ public class Clinique {
     }
 
     /**
-     * Ajoute un soignant à l'équipe de la clinique et déduit le coût du recrutement.
-     * <p>
+     * Ajoute un soignant à l'équipe de la clinique et paie le coût du recrutement (500 €).
+     * Le recrutement n'a pas lieu si le budget ne suffit pas.
      *
      * @param s le soignant à recruter
      * @author Dady Desire
+     * @author DJELGOU Hamidou (vérification du budget, V2)
      */
     public void recruter(Soignant s) {
-        if (s != null) {
+        if (s != null && this.budget >= COUT_RECRUTEMENT) {
             this.soignants.add(s);
-            this.budget -= 500; // Coût d'un recrutement : 500 €
+            this.modifierBudget(-COUT_RECRUTEMENT);
         }
     }
 
@@ -270,14 +266,14 @@ public class Clinique {
      * Achète une quantité d'un médicament et paie son prix.
      * La clinique paie d'abord la quantité multipliée par le prix, puis chaque
      * médicament acheté est ajouté une fois dans le stock.
+     * L'achat n'a pas lieu si le budget ne suffit pas.
      *
      * @param m le médicament à acheter
      * @param quantite le nombre de médicaments à acheter
-     * @throws BudgetInsuffisant si le budget ne suffit pas
      * @author DJELGOU Hamidou
      */
-    public void acheterMedicaments(Medicament m, int quantite) throws BudgetInsuffisant {
-        if (quantite > 0) {
+    public void acheterMedicaments(Medicament m, int quantite) {
+        if (quantite > 0 && this.budget >= quantite * m.getPrix()) {
             this.modifierBudget(-quantite * m.getPrix());
             for (int i = 0; i < quantite; i++) {
                 this.medicaments.add(m);
@@ -289,13 +285,11 @@ public class Clinique {
      * Paie le salaire journalier de chaque soignant de l'équipe, qu'il ait
      * soigné un patient ou non.
      * <p>
-     * Version de base (V1) : Johanna Ballo. Déclaration throws (V2) : Mouhamadou Kpaka Adesanya.
+     * Les salaires sont toujours payés, même si le budget passe sous 0 (faillite).
      *
-     * @throws BudgetInsuffisant si le budget ne suffit pas à payer les salaires
      * @author Johanna Ballo
-     * @author Mouhamadou Kpaka Adesanya
      */
-    public void payerSalaires() throws BudgetInsuffisant {
+    public void payerSalaires() {
         int total = 0;
         for (Soignant s : this.soignants) {
             if (s != null) {
@@ -326,12 +320,11 @@ public class Clinique {
      * Les règles d'aggravation et de décès reprennent la méthode aggraverPatientsNonSoignes
      * écrite par Johanna Ballo (V1).
      *
-     * @throws BudgetInsuffisant si une prime ou une amende fait passer le budget sous 0
      * @author DJELGOU Hamidou
      * @author Mouhamadou Kpaka Adesanya
      * @author Johanna Ballo (règles d'aggravation et de décès)
      */
-    public void finirJournee() throws BudgetInsuffisant {
+    public void finirJournee() {
         this.guerisDuJour.clear();
         this.decedesDuJour.clear();
 
@@ -371,6 +364,20 @@ public class Clinique {
     public void augmenterCapacite(int places) {
         if (places > 0) {
             this.capacite += places;
+        }
+    }
+
+    /**
+     * Diminue la capacité d'accueil de la clinique.
+     * Elle sert à la fin d'une épidémie, pour retirer les places ajoutées le temps de l'épidémie.
+     * Un nombre négatif ou nul est ignoré, et la capacité ne descend jamais sous 0.
+     *
+     * @param places le nombre de places à retirer, positif
+     * @author DJELGOU Hamidou
+     */
+    public void diminuerCapacite(int places) {
+        if (places > 0) {
+            this.capacite = Math.max(0, this.capacite - places);
         }
     }
 

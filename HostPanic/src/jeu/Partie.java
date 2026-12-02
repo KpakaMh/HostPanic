@@ -7,7 +7,6 @@ import modele.Medecin;
 import modele.Medicament;
 import modele.Patient;
 import modele.Soignant;
-import modele.BudgetInsuffisant;
 import evenements.ControleSanitaire;
 import evenements.DonMecene;
 import evenements.EpidemieGrippe;
@@ -55,17 +54,8 @@ public class Partie {
     /** La difficulté choisie par le joueur au début de la partie. Elle fixe le budget de départ (V2). */
     private Difficulte difficulte;
 
-    /**
-     * Vaut true quand la clinique n'a plus assez d'argent pour payer une dépense obligatoire
-     * (salaires ou amende de décès). La partie est alors perdue (V2).
-     */
-    private boolean faillite;
-
     /** Le montant de la subvention versée par l'État tous les 7 jours, en euros (V2). */
     private static final int SUBVENTION = 2000;
-
-    /** Le coût d'un recrutement, en euros (même montant que dans la méthode recruter de Clinique). */
-    private static final int COUT_RECRUTEMENT = 500;
 
     /** Le nombre de places en plus dans la clinique pour chaque soignant recruté (V2). */
     private static final int PLACES_PAR_RECRUTEMENT = 2;
@@ -88,7 +78,6 @@ public class Partie {
     public Partie() {
 
         jour = 1;
-        faillite = false;
         clavier = new Scanner(System.in); 
 
         // Le joueur choisit la difficulté (V2)
@@ -129,9 +118,9 @@ public class Partie {
      * Puis un événement est tiré au hasard (méthode tirerEvenement), son texte est affiché
      * et il agit sur la clinique (V2).
      * <p>
-     * Si la clinique n'a plus assez d'argent pour payer une dépense (amende, salaires),
-     * la clinique lance l'exception BudgetInsuffisant. La partie la récupère avec catch,
-     * et la clinique fait faillite. La partie est alors perdue.
+     * Un achat ou un recrutement n'a lieu que si le budget suffit.
+     * Les salaires et les amendes sont toujours payés. Si le budget passe sous 0,
+     * la clinique fait faillite et la partie est perdue.
      * <p>
      * Étape 7, bilan. Affichage du budget, de la réputation et du nombre de patients.
      * <p>
@@ -157,7 +146,7 @@ public class Partie {
                 recrutementPropose = true;
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
-                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + COUT_RECRUTEMENT
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT
                         + " € et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €.");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
@@ -166,7 +155,7 @@ public class Partie {
 
                 if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
-                } else if (clinique.getBudget() < COUT_RECRUTEMENT) {
+                } else if (clinique.getBudget() < Clinique.COUT_RECRUTEMENT) {
                     System.out.println("Budget insuffisant pour recruter.");
                 } else {
                     System.out.println("Prénom du nouveau soignant ?");
@@ -244,10 +233,10 @@ public class Partie {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
                         int quantite = clavier.nextInt();
-                        try {
+                        if (clinique.getBudget() >= quantite * med.getPrix()) {
                             clinique.acheterMedicaments(med, quantite);
-                        } catch (BudgetInsuffisant e) {
-                            System.out.println(e.getMessage());
+                        } else {
+                            System.out.println("Budget insuffisant pour cet achat, il vous reste " + clinique.getBudget() + " €.");
                         }
                     }
 
@@ -264,44 +253,30 @@ public class Partie {
 
         // ----- Étapes 3 et 4, guérisons, aggravations, décès -----
         // La clinique fait les calculs de fin de journée (méthode finirJournee de Clinique).
+        clinique.finirJournee();
+
         // ----- Étape 5, salaires -----
-        // Si la clinique n'a plus assez d'argent pour une amende ou pour les salaires,
-        // Clinique lance l'exception BudgetInsuffisant (écrite par Dady).
-        // On la récupère ici avec catch, et la clinique fait faillite.
-        try {
-            clinique.finirJournee();
-            clinique.payerSalaires();
-        } catch (BudgetInsuffisant e) {
-            System.out.println();
-            System.out.println(e.getMessage());
-            System.out.println("La clinique ne peut plus payer ses dépenses, elle fait faillite.");
-            faillite = true;
-        }
+        clinique.payerSalaires();
 
         // ----- Étape 6, subvention et événement du jour (V2) -----
-        // Si la clinique a déjà fait faillite, la journée s'arrête là, il n'y a ni subvention ni événement.
-        if (!faillite) {
-            try {
-                // Tous les 7 jours (jours 7, 14, 21 et 28), l'État verse une subvention.
-                // jour % 7 donne le reste de la division de jour par 7, il vaut 0 quand jour est un multiple de 7.
-                if (jour % 7 == 0) {
-                    clinique.modifierBudget(SUBVENTION);
-                    System.out.println();
-                    System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
-                }
+        // Tous les 7 jours (jours 7, 14, 21 et 28), l'État verse une subvention.
+        // jour % 7 donne le reste de la division de jour par 7, il vaut 0 quand jour est un multiple de 7.
+        if (jour % 7 == 0) {
+            clinique.modifierBudget(SUBVENTION);
+            System.out.println();
+            System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
+        }
 
-                // Un événement est tiré au hasard, on affiche son texte, puis il agit sur la clinique.
-                Evenement evenement = tirerEvenement();
-                System.out.println();
-                System.out.println("Événement du jour. " + evenement.getDescription());
-                evenement.appliquer(clinique);
-            } catch (BudgetInsuffisant e) {
-                // Un événement peut coûter de l'argent (l'amende du contrôle sanitaire).
-                // Si la clinique ne peut pas payer, elle fait faillite, comme pour les salaires.
-                System.out.println(e.getMessage());
-                System.out.println("La clinique ne peut pas payer, elle fait faillite.");
-                faillite = true;
-            }
+        // Un événement est tiré au hasard, on affiche son texte, puis il agit sur la clinique.
+        Evenement evenement = tirerEvenement();
+        System.out.println();
+        System.out.println("Événement du jour. " + evenement.getDescription());
+        evenement.appliquer(clinique);
+
+        // Si le budget est passé sous 0 (salaires, amende), la clinique a fait faillite
+        if (clinique.getBudget() < 0) {
+            System.out.println();
+            System.out.println("La clinique ne peut plus payer ses dépenses, elle fait faillite.");
         }
 
         // ----- Étape 7, bilan -----
@@ -322,7 +297,7 @@ public class Partie {
         // Si la partie vient de se terminer, on annonce le résultat
         if (estTerminee()) {
             System.out.println();
-            if (jour > 30 && !faillite && clinique.getReputation() > 0) {
+            if (jour > 30 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
                 System.out.println("VICTOIRE ! Votre clinique a tenu 30 jours.");
             } else {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
@@ -359,7 +334,6 @@ public class Partie {
         } else if (numero == 2) {
             evenement = new EpidemieGrippe();
         } else {
-            // Le constructeur de ControleSanitaire demande pour l'instant une description (classe de Valentin).
             evenement = new ControleSanitaire();
         }
         return evenement;
@@ -369,7 +343,7 @@ public class Partie {
      * Indique si la partie est finie.
      * <p>
      * La partie s'arrête dès que les 30 jours sont passés, que la clinique a fait faillite
-     * (plus assez d'argent pour les salaires ou une amende), ou que la réputation de la clinique est tombée à 0.
+     * (budget sous 0), ou que la réputation de la clinique est tombée à 0.
      * Cette méthode dit seulement si c'est fini, pas si le joueur a gagné.
      * Elle est utilisée par Main pour savoir quand arrêter de jouer des journées.
      *
@@ -377,7 +351,7 @@ public class Partie {
      * @author DJELGOU Hamidou
      */
     public boolean estTerminee() {
-        return jour > 30 || faillite || clinique.getReputation() <= 0;
+        return jour > 30 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
     }
 
     /**
