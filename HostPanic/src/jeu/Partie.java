@@ -54,6 +54,9 @@ public class Partie {
     /** Le nombre de places en plus dans la clinique pour chaque soignant recruté (V2). */
     private static final int PLACES_PAR_RECRUTEMENT = 2;
 
+    /** Devient true quand la clinique ne peut plus payer une dépense obligatoire (salaires, amende). (Fangnon Akouavi) */
+    private boolean faillite = false;
+
     /** Le tirage au hasard, pour choisir l'événement du jour (attribut technique, absent de l'UML). */
     private static final Random HASARD = new Random();
 
@@ -108,19 +111,23 @@ public class Partie {
      * Puis la clinique accepte ou refuse l'affectation.
      * Étapes 3 et 4. Aggravations, guérisons et décès, calculés par la clinique.
      * Étape 5, salaires. La clinique paie chaque soignant.
-     * Étape 6. Tous les 7 jours, l'État verse une subvention de 2 000 €.
+     * Étape 6. Tous les 7 jours, l'État verse une subvention de 500 €.
      * Puis un événement est tiré au hasard (méthode tirerEvenement), son texte est affiché
      * et il agit sur la clinique (V2).
      * <p>
      * Un achat ou un recrutement n'a lieu que si le budget suffit.
-     * Les salaires et les amendes sont toujours payés. Si le budget passe sous 0,
-     * la clinique fait faillite et la partie est perdue.
+     * Les salaires et les amendes sont toujours payés. Si la clinique ne peut pas payer
+     * une dépense obligatoire, elle fait faillite et la partie est perdue.
      * <p>
      * Étape 7, bilan. Affichage du budget, de la réputation et du nombre de patients.
      * <p>
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
      *
+     * <p>
+     * Correction : Fangnon Akouavi (gestion de la faillite avec try/catch, coût du recrutement).
+     *
      * @author DJELGOU Hamidou
+     * @author FANGNON Akouavi
      */
     public void jouerJournee() throws BudgetInsuffisant {
         System.out.println();
@@ -141,7 +148,7 @@ public class Partie {
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
                 System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT+ " €."
-                        + "et ajoute " + PLACES_PAR_RECRUTEMENT + " places.Le Budget " + clinique.getBudget() + " €.");
+                        + " et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
                 System.out.println("0. Ne pas recruter");
@@ -149,7 +156,7 @@ public class Partie {
 
                 if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
-                } else if (clinique.getBudget() < Clinique.POINTS_DECES) {
+                } else if (clinique.getBudget() < Clinique.COUT_RECRUTEMENT) {
                     System.out.println("Budget insuffisant pour recruter.");
                 } else {
                     System.out.println("Prénom du nouveau soignant ?");
@@ -239,30 +246,31 @@ public class Partie {
                 }
             }
         }
-        // ----- Étapes 3 et 4, guérisons, aggravations, décès -----
-        // La clinique fait les calculs de fin de journée (méthode finirJournee de Clinique).
-        clinique.finirJournee();
 
-        // ----- Étape 5, salaires -----
-        clinique.payerSalaires();
+        // ----- Étapes 3 à 6 : dépenses obligatoires de fin de journée -----
+        // modifierBudget refuse toute dépense qui rendrait le budget négatif et lance
+        // BudgetInsuffisant. Si une dépense obligatoire ne peut pas être payée,
+        // la clinique fait faillite : on l'enregistre et la partie s'arrêtera après le bilan.
+        try {
+            // Étapes 3 et 4 : guérisons, aggravations, décès
+            clinique.finirJournee();
 
-        // ----- Étape 6, subvention et événement du jour (V2) -----
-        // Tous les 7 jours (jours 7, 14, 21 et 28), l'État verse une subvention.
-        // jour % 7 donne le reste de la division de jour par 7, il vaut 0 quand jour est un multiple de 7.
-        if (jour % 7 == 0) {
-            clinique.modifierBudget(SUBVENTION);
+            // Étape 5 : salaires
+            clinique.payerSalaires();
+
+            // Étape 6 : subvention (jour 7) et événement du jour
+            if (jour % 7 == 0) {
+                clinique.modifierBudget(SUBVENTION);
+                System.out.println();
+                System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
+            }
+            Evenement evenement = tirerEvenement();
             System.out.println();
-            System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
-        }
+            System.out.println("Événement du jour. " + evenement.getDescription());
+            evenement.appliquer(clinique);
 
-        // Un événement est tiré au hasard, on affiche son texte, puis il agit sur la clinique.
-        Evenement evenement = tirerEvenement();
-        System.out.println();
-        System.out.println("Événement du jour. " + evenement.getDescription());
-        evenement.appliquer(clinique);
-
-        // Si le budget est passé sous 0 (salaires, amende), la clinique a fait faillite
-        if (clinique.getBudget() < 0) {
+        } catch (BudgetInsuffisant e) {
+            faillite = true;
             System.out.println();
             System.out.println("La clinique ne peut plus payer ses dépenses, elle fait faillite.");
         }
@@ -285,7 +293,7 @@ public class Partie {
         // Si la partie vient de se terminer, on annonce le résultat
         if (estTerminee()) {
             System.out.println();
-            if (jour > 10 && clinique.getBudget() >= 0 && clinique.getReputation() > 0) {
+            if (jour > 10 && !faillite && clinique.getReputation() > 0) {
                 System.out.println("VICTOIRE ! Votre clinique a tenu 10 jours.");
             } else {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
@@ -332,7 +340,7 @@ public class Partie {
      * Indique si la partie est finie.
      * <p>
      * La partie s'arrête dès que les 10 jours sont passés, que la clinique a fait faillite
-     * (budget sous 0), ou que la réputation de la clinique est tombée à 0.
+     * ou que la réputation de la clinique est tombée à 0.
      * Cette méthode dit seulement si c'est fini, pas si le joueur a gagné.
      * Elle est utilisée par Main pour savoir quand arrêter de jouer des journées.
      *
@@ -340,7 +348,7 @@ public class Partie {
      * @author DJELGOU Hamidou
      */
     public boolean estTerminee() {
-        return jour > 10 || clinique.getBudget() < 0 || clinique.getReputation() <= 0;
+        return jour > 10 || faillite || clinique.getReputation() <= 0;
     }
 
     /**
@@ -350,7 +358,6 @@ public class Partie {
      * Chaque tranche de 100 € du budget rapporte 1 point,
      * et chaque point de réputation rapporte 10 points.
      * Par exemple, avec 8 000 € et une réputation de 60, le score vaut 80 + 600 = 680.
-     * Si le budget est sous 0 (faillite), il fait baisser le score.
      *
      * @return le score de la partie
      * @author DJELGOU Hamidou
