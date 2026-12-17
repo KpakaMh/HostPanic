@@ -109,6 +109,8 @@ public class Partie {
      * à soigner (0 = personne). Chaque soin consomme le médicament de la maladie du patient (V2).
      * S'il n'y en a plus en stock, le joueur peut l'acheter à ce moment-là.
      * Puis la clinique accepte ou refuse l'affectation.
+     * Le joueur a un temps limité pour choisir, selon la difficulté : une réponse
+     * trop lente compte comme « aucun patient ».
      * Étapes 3 et 4. Aggravations, guérisons et décès, calculés par la clinique.
      * Étape 5, salaires. La clinique paie chaque soignant.
      * Étape 6. Tous les 7 jours, l'État verse une subvention de 500 €.
@@ -124,7 +126,8 @@ public class Partie {
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
      *
      * <p>
-     * Correction : Fangnon Akouavi (gestion de la faillite avec try/catch, coût du recrutement).
+     * Correction : Fangnon Akouavi (gestion de la faillite avec try/catch, coût du recrutement,
+     * chronomètre).
      *
      * @author DJELGOU Hamidou
      * @author FANGNON Akouavi
@@ -147,7 +150,7 @@ public class Partie {
                 recrutementPropose = true;
                 System.out.println();
                 System.out.println("La clinique est pleine, " + p.getPrenom() + " " + p.getNom() + " ne peut pas entrer.");
-                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT+ " €."
+                System.out.println("Voulez-vous recruter un soignant ? Il coûte " + Clinique.COUT_RECRUTEMENT+ " €"
                         + " et ajoute " + PLACES_PAR_RECRUTEMENT + " places. Budget " + clinique.getBudget() + " €");
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
@@ -203,7 +206,8 @@ public class Partie {
 
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €.");
-            System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient).");
+            System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient). "
+        + "Vous avez " + difficulte.getTempsReponse() + " secondes.");
 
             int numero = 1;
             for (Patient p : disponibles) {
@@ -213,7 +217,16 @@ public class Partie {
                 numero++;
             }
 
+            // Chronomètre (Fangnon Akouavi) : une réponse trop lente compte comme 0
+            long debut = System.currentTimeMillis();
             int choix = lireEntier();
+            long secondes = (System.currentTimeMillis() - debut) / 1000;
+
+            if (secondes > difficulte.getTempsReponse()) {
+                System.out.println("Trop lent (" + secondes + " s) ! " + nomSoignant
+                        + " a attendu vos instructions et ne soigne personne aujourd'hui.");
+                choix = 0;
+            }
 
             if (choix <= 0) {
                 System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
