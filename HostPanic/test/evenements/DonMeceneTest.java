@@ -2,6 +2,7 @@ package evenements;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import modele.Clinique;
@@ -32,9 +33,9 @@ class DonMeceneTest {
         int nombreSoignantsInitial = clinique.getSoignants().size();
         int budgetInitial = clinique.getBudget();
 
-        boolean recrute = clinique.recruter(medecin);
+       
 
-        assertFalse(recrute);
+        assertThrows(BudgetInsuffisant.class, () -> clinique.recruter(medecin));
         assertEquals(nombreSoignantsInitial, clinique.getSoignants().size());
         assertEquals(budgetInitial, clinique.getBudget());
     }
