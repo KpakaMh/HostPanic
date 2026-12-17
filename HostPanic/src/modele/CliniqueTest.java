@@ -526,7 +526,7 @@ class CliniqueTest {
      * Vérifie qu'un patient déjà soigné aujourd'hui ne réapparaît pas dans les patients
      * disponibles, et qu'un autre soignant ne peut pas le soigner le même jour.
      *
-     * @author
+     * @author Johanna Ballo
      * @throws BudgetInsuffisant si l'achat du médicament de test est impossible
      */
     @Test
