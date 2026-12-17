@@ -10,7 +10,7 @@ import modele.BudgetInsuffisant;
  */
 public class DonMecene extends Evenement {
 
-    private final static int Montant_Don = 1500;
+    private final static int Montant_Don = 100;
 
     /**
      * Crée un événement de don d'un mécène avec sa description par défaut.
