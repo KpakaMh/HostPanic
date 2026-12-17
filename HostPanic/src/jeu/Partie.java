@@ -291,6 +291,7 @@ public class Partie {
             } else {
                 System.out.println("DÉFAITE... Votre clinique a fermé.");
             }
+            System.out.println("Votre score : " + calculerScore() + " points.");
         }
     }
 
@@ -344,17 +345,19 @@ public class Partie {
     }
 
     /**
-     * Calcule le score du joueur à la fin de la partie.
+     * Calcule le score du joueur à la fin de la partie (V3).
      * <p>
-     * La formule sera choisie avec le groupe en V3.
-     * En attendant, la méthode renvoie 0.
+     * Le score récompense l'argent gardé et la réputation de la clinique.
+     * Chaque tranche de 100 € du budget rapporte 1 point,
+     * et chaque point de réputation rapporte 10 points.
+     * Par exemple, avec 8 000 € et une réputation de 60, le score vaut 80 + 600 = 680.
+     * Si le budget est sous 0 (faillite), il fait baisser le score.
      *
-     * @return le score de la partie (0 pour l'instant)
+     * @return le score de la partie
      * @author DJELGOU Hamidou
      */
     public int calculerScore() {
-        int score = 0;
-        // À FAIRE (V3) formule du score à valider avec le groupe.
+        int score = clinique.getBudget() / 100 + clinique.getReputation() * 10;
         return score;
     }
 
