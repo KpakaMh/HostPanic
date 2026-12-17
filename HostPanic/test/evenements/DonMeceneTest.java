@@ -28,12 +28,11 @@ class DonMeceneTest {
     @Test
     void refuseLeRecrutementQuandBudgetInsuffisant() throws BudgetInsuffisant{
         Clinique clinique = new Clinique(300);
-        Soignant medecin = new Medecin("Dupont", "Jean", 200);
+        Soignant medecin = new Medecin("Doom", "Victor", 200);
 
         int nombreSoignantsInitial = clinique.getSoignants().size();
         int budgetInitial = clinique.getBudget();
 
-       
 
         assertThrows(BudgetInsuffisant.class, () -> clinique.recruter(medecin));
         assertEquals(nombreSoignantsInitial, clinique.getSoignants().size());
