@@ -10,9 +10,9 @@ package modele;
  * @version V2
  */
 public enum Difficulte {
-    FACILE(15000),
-    NORMAL(10000),
-    DIFFICILE(6000);
+    FACILE(5000),
+    NORMAL(3000),
+    DIFFICILE(1500);
 
     /** Le budget de départ de la clinique, en euros, pour cette difficulté. */
     private final int budgetInitial;

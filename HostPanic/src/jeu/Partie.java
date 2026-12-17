@@ -6,7 +6,6 @@ import evenements.DonMecene;
 import evenements.EpidemieGrippe;
 import evenements.Evenement;
 import evenements.ReportageTV;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
@@ -50,7 +49,7 @@ public class Partie {
     private Difficulte difficulte;
 
     /** Le montant de la subvention versée par l'État tous les 7 jours, en euros (V2). */
-    private static final int SUBVENTION = 2000;
+    private static final int SUBVENTION = 500;
 
     /** Le nombre de places en plus dans la clinique pour chaque soignant recruté (V2). */
     private static final int PLACES_PAR_RECRUTEMENT = 2;
@@ -63,7 +62,7 @@ public class Partie {
      * <p>
      * Le joueur choisit d'abord la difficulté (facile, normal ou difficile).
      * La clinique démarre avec le budget de cette difficulté
-     * (15 000 €, 10 000 € ou 6 000 €) et une équipe de départ de deux soignants,
+     * (5 000 €, 3 000 € ou 1 500 €) et une équipe de départ de deux soignants,
      * Dr Amadou Sow, médecin, payé 200 € par jour,
      * et Léa Martin, infirmière, payée 100 € par jour.
      * Si le joueur tape un numéro qui n'existe pas, la difficulté Normal est choisie.

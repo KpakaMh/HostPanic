@@ -10,16 +10,17 @@ package modele;
  * @author DJELGOU Hamidou (ajout du médicament, V2)
  */
 public enum Maladie {
-    GRIPPE(1, 300, Medicament.ANTIGRIPPAL),
-    GASTRO_ENTERITE(1, 250, Medicament.REHYDRATANT),
-    ENTORSE(1, 250, Medicament.BANDAGE),
-    CRISE_ASTHME(1, 350, Medicament.BRONCHODILATATEUR),
-    MENINGITE(2, 650, Medicament.ANTIBIOTIQUE),
-    FRACTURE(2, 600, Medicament.PLATRE),
-    PNEUMONIE(2, 700, Medicament.ANTIBIOTIQUE),
-    APPENDICITE(2, 800, Medicament.ANESTHESIQUE),
-    INFARCTUS(3, 1200, Medicament.ANTICOAGULANT),
-    AVC(3, 1300, Medicament.THROMBOLYTIQUE);
+    GRIPPE(1, 200, Medicament.ANTIGRIPPAL),
+    GASTRO_ENTERITE(1, 180, Medicament.REHYDRATANT),
+    ENTORSE(1, 180, Medicament.BANDAGE),
+    CRISE_ASTHME(1, 220, Medicament.BRONCHODILATATEUR),
+    MENINGITE(2, 420, Medicament.ANTIBIOTIQUE),
+    FRACTURE(2, 400, Medicament.PLATRE),
+    PNEUMONIE(2, 420, Medicament.ANTIBIOTIQUE),
+    APPENDICITE(2, 450, Medicament.ANESTHESIQUE),
+    INFARCTUS(3, 650, Medicament.ANTICOAGULANT),
+    AVC(3, 700, Medicament.THROMBOLYTIQUE);
+
 
     private final int dureeSoin;
     private final int prime;
