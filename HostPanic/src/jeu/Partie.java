@@ -83,7 +83,7 @@ public class Partie {
             numero++;
         }
 
-        int choix = clavier.nextInt();
+        int choix = lireEntier();
 
         if (choix >= 1 && choix <= Difficulte.values().length) {
             difficulte = Difficulte.values()[choix - 1];   // la difficulté n°1 est à la place 0
@@ -146,7 +146,7 @@ public class Partie {
                 System.out.println("1. Un médecin (salaire 200 € par jour, soigne toutes les gravités)");
                 System.out.println("2. Un infirmier (salaire 100 € par jour, soigne les gravités 1 à 3)");
                 System.out.println("0. Ne pas recruter");
-                int choixRecrutement = clavier.nextInt();
+                int choixRecrutement = lireEntier();
 
                 if (choixRecrutement != 1 && choixRecrutement != 2) {
                     System.out.println("Pas de recrutement aujourd'hui.");
@@ -207,7 +207,7 @@ public class Partie {
                 numero++;
             }
 
-            int choix = clavier.nextInt();
+            int choix = lireEntier();
 
             if (choix <= 0) {
                 System.out.println(nomSoignant + " ne soigne personne aujourd'hui.");
@@ -224,7 +224,7 @@ public class Partie {
                     if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
-                        int quantite = clavier.nextInt();
+                        int quantite = lireEntier();
                         if (clinique.getBudget() >= quantite * med.getPrix()) {
                             clinique.acheterMedicaments(med, quantite);
                         } else {
@@ -356,5 +356,35 @@ public class Partie {
         int score = 0;
         // À FAIRE (V3) formule du score à valider avec le groupe.
         return score;
+    }
+
+    /**
+     * Lit un nombre entier tapé par le joueur.
+     * <p>
+     * Si le joueur tape autre chose qu'un nombre (une lettre, un signe comme *),
+     * le jeu ne plante pas. Il affiche un message et redemande, jusqu'à ce que
+     * le joueur tape un nombre.
+     * <p>
+     * clavier.hasNextInt() regarde si ce qui a été tapé est un nombre, sans le lire.
+     * Si ce n'est pas un nombre, clavier.next() lit ce texte pour le jeter,
+     * sinon le Scanner retrouverait le même texte au tour suivant.
+     * (Méthode technique, absente de l'UML.)
+     *
+     * @return le nombre tapé par le joueur
+     * @author DJELGOU Hamidou
+     */
+    private int lireEntier() {
+        int nombre = 0;
+        boolean valide = false;
+        while (!valide) {
+            if (clavier.hasNextInt()) {
+                nombre = clavier.nextInt();
+                valide = true;
+            } else {
+                System.out.println("Ce n'est pas un nombre. Tapez un nombre, s'il vous plaît.");
+                clavier.next();
+            }
+        }
+        return nombre;
     }
 }
