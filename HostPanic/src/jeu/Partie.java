@@ -7,6 +7,7 @@ import evenements.EpidemieGrippe;
 import evenements.Evenement;
 import evenements.ReportageTV;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -106,7 +107,10 @@ public class Partie {
      * Si la clinique est pleine, le joueur peut recruter un médecin ou un infirmier (500 €).
      * Chaque recrutement ajoute 2 places, et le patient refusé peut alors entrer.
      * Étape 2, décisions. Pour chaque soignant, le joueur choisit au clavier le patient
-     * à soigner (0 = personne). Chaque soin consomme le médicament de la maladie du patient (V2).
+     * à soigner (0 = personne). 
+     * Le joueur choisit ensuite le médicament parmi quelques propositions (3, 4 ou 5
+     * selon la difficulté). Un bon médicament soigne le patient ; un mauvais est perdu
+     * et le patient n'est pas soigné. Le bon médicament est alors révélé.
      * S'il n'y en a plus en stock, le joueur peut l'acheter à ce moment-là.
      * Puis la clinique accepte ou refuse l'affectation.
      * Le joueur a un temps limité pour choisir, selon la difficulté : une réponse
@@ -194,11 +198,15 @@ public class Partie {
         }
 
         // ----- Étape 2, le joueur choisit un patient pour chaque soignant -----
+        // Patients qui ont déjà reçu un traitement aujourd'hui, bon ou mauvais (Fangnon Akouavi)
+        List<Patient> dejaTraites = new ArrayList<>();
+
         for (Soignant s : clinique.getSoignants()) {
             String nomSoignant = s.getTitre() + " " + s.getPrenom() + " " + s.getNom();
 
-            // Recalculée à chaque soignant : une affectation retire le patient de la liste
+            // Recalculée à chaque soignant : un patient déjà traité n'est plus proposé
             List<Patient> disponibles = clinique.getPatientsDisponibles();
+            disponibles.removeAll(dejaTraites);
             if (disponibles.isEmpty()) {
                 System.out.println(nomSoignant + " n'a aucun patient à soigner aujourd'hui.");
                 continue;
@@ -207,13 +215,13 @@ public class Partie {
             System.out.println();
             System.out.println("Budget " + clinique.getBudget() + " €.");
             System.out.println("Quel patient " + nomSoignant + " va-t-il soigner aujourd'hui ? Tapez son numéro (0 = aucun patient). "
-        + "Vous avez " + difficulte.getTempsReponse() + " secondes.");
+                    + "Vous avez " + difficulte.getTempsReponse() + " secondes.");
 
+            // Le médicament n'est plus affiché : le joueur doit faire le diagnostic (Fangnon Akouavi)
             int numero = 1;
             for (Patient p : disponibles) {
-                Medicament med = p.getMaladie().getMedicament();
-                System.out.println(numero + ". " + p.getPrenom() + " " + p.getNom() + " (gravité " + p.getGravite()
-                        + ", " + p.getMaladie() + ", il faut " + med + ", en stock " + clinique.compterMedicaments(med) + ")");
+                System.out.println(numero + ". " + p.getPrenom() + " " + p.getNom()
+                        + " (" + p.getMaladie() + ", gravité " + p.getGravite() + ")");
                 numero++;
             }
 
@@ -221,7 +229,6 @@ public class Partie {
             long debut = System.currentTimeMillis();
             int choix = lireEntier();
             long secondes = (System.currentTimeMillis() - debut) / 1000;
-
             if (secondes > difficulte.getTempsReponse()) {
                 System.out.println("Trop lent (" + secondes + " s) ! " + nomSoignant
                         + " a attendu vos instructions et ne soigne personne aujourd'hui.");
@@ -234,12 +241,15 @@ public class Partie {
                 System.out.println("Ce numéro n'existe pas.");
             } else {
                 Patient p = disponibles.get(choix - 1);   // même liste que celle affichée
-                Medicament med = p.getMaladie().getMedicament();
 
                 if (!s.peutSoigner(p)) {
                     System.out.println(nomSoignant + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
                             + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
+                    // Le joueur choisit le médicament parmi les propositions (Fangnon Akouavi)
+                    Medicament med = choisirMedicament(p);
+
+                    // S'il n'y en a plus en stock, on propose de l'acheter
                     if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
                                 + " € pièce). Combien en acheter ? (0 = aucun)");
@@ -251,10 +261,22 @@ public class Partie {
                         }
                     }
 
-                    if (clinique.affecter(s, p)) {
-                        System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
-                    } else {
+                    if (clinique.compterMedicaments(med) == 0) {
                         System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
+                    } else if (p.getMaladie().seSoignePar(med)) {
+                        // Bon médicament : soin normal
+                        if (clinique.affecter(s, p)) {
+                            System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
+                        }
+                        dejaTraites.add(p);
+                    } else {
+                        // Mauvais médicament : il est perdu et le patient n'est pas soigné
+                        clinique.utiliserMedicament(med);
+                        dejaTraites.add(p);
+                        System.out.println("Erreur de traitement : " + med + " ne soigne pas " + p.getMaladie()
+                                + ". Il fallait " + p.getMaladie().getMedicament() + ".");
+                        System.out.println(p.getPrenom() + " " + p.getNom()
+                                + " n'est pas soigné aujourd'hui et risque de s'aggraver.");
                     }
                 }
             }
@@ -378,6 +400,32 @@ public class Partie {
     public int calculerScore() {
         int score = clinique.getBudget() / 100 + clinique.getReputation() * 10;
         return score;
+    }
+
+    /**
+     * Propose au joueur quelques médicaments, dont celui qui soigne le patient,
+     * et lui demande lequel donner. Le nombre de propositions dépend de la difficulté.
+     * Si le numéro tapé n'existe pas, on redemande.
+     *
+     * @param p le patient à soigner
+     * @return le médicament choisi par le joueur
+     * @author Fangnon Akouavi
+     */
+    private Medicament choisirMedicament(Patient p) {
+        List<Medicament> propositions = p.getMaladie().proposerMedicaments(difficulte.getNbPropositions());
+        System.out.println("Quel médicament donner à " + p.getPrenom() + " " + p.getNom() + " ?");
+        for (int i = 0; i < propositions.size(); i++) {
+            Medicament m = propositions.get(i);
+            System.out.println((i + 1) + ". " + m + " (en stock " + clinique.compterMedicaments(m)
+                    + ", " + m.getPrix() + " € pièce)");
+        }
+
+        int choix = lireEntier();
+        while (choix < 1 || choix > propositions.size()) {
+            System.out.println("Ce numéro n'existe pas, tapez un nombre entre 1 et " + propositions.size() + ".");
+            choix = lireEntier();
+        }
+        return propositions.get(choix - 1);   // le médicament n°1 est à la place 0
     }
 
     /**

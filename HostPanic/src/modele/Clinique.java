@@ -327,6 +327,19 @@ public class Clinique {
     }
 
     /**
+     * Retire un médicament du stock, sans soigner de patient.
+     * Sert quand le joueur donne un médicament qui ne correspond pas
+     * à la maladie du patient : le médicament est perdu.
+     *
+     * @param m le médicament à retirer
+     * @return true si un médicament a été retiré, false s'il n'y en avait pas en stock
+     * @author Fangnon Akouavi
+     */
+    public boolean utiliserMedicament(Medicament m) {
+        return this.medicaments.remove(m);
+    }
+
+    /**
      * Paie le salaire journalier de chaque soignant de l'équipe, qu'il ait
      * soigné un patient ou non.
      * <p>
