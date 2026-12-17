@@ -50,9 +50,12 @@ public class PartieTest {
         }
     }
 
-    /** Pour l'instant, le score vaut 0 (la formule sera choisie en V3). */
+    /**
+     * Au début d'une partie NORMAL (10 000 €, réputation 50),
+     * le score vaut 10000 / 100 + 50 x 10 = 100 + 500 = 600.
+     */
     @Test
-    public void scoreVautZeroPourLInstant() {
-        assertEquals(0, partie.calculerScore());
+    public void scoreDeDepartVaut600() {
+        assertEquals(600, partie.calculerScore());
     }
 }
