@@ -38,12 +38,20 @@ public enum Maladie {
         this.medicament = medicament;
     }
 
-    /** @return le nombre de jours de soin nécessaires pour guérir */
+    /**
+     * @return le nombre de jours de soin nécessaires pour guérir
+     *
+     * @author Fangnon Akouavi
+     */
     public int getDureeSoin() {
         return this.dureeSoin;
     }
 
-    /** @return la prime (en €) encaissée quand le patient est guéri */
+    /**
+     * @return la prime (en €) encaissée quand le patient est guéri
+     *
+     * @author Fangnon Akouavi
+     */
     public int getPrime() {
         return this.prime;
     }

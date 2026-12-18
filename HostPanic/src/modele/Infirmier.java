@@ -17,6 +17,7 @@ public class Infirmier extends Soignant {
      * @param nom nom de famille
      * @param prenom prenom
      * @param salaire salaire par jour
+     * @author Valentin Painceira
      */
     public Infirmier(String nom, String prenom, int salaire){
         super(nom, prenom, salaire);
@@ -29,6 +30,7 @@ public class Infirmier extends Soignant {
      * @return true si 1;2;3;4
      * @return false si 5
      * 
+ * @author Valentin Painceira
      */
 @Override 
 public boolean peutSoigner (Patient p){

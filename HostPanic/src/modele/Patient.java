@@ -45,6 +45,7 @@ public class Patient extends Personne {
      * @param maladie la maladie du patient
      * @param gravite la gravité à l'arrivée, entre 1 et 4
      * @throws IllegalArgumentException si la gravité n'est pas entre 1 et 4
+     * @author Fangnon Akouavi
      */
     public Patient(String nom, String prenom, Maladie maladie, int gravite) {
         super(nom, prenom);
@@ -63,12 +64,17 @@ public class Patient extends Personne {
      *
      * @param nom le nom du patient
      * @param prenom le prénom du patient
+     * @author Fangnon Akouavi
      */
     public Patient(String nom, String prenom) {
         this(nom, prenom, maladieAuHasard(), 1 + HASARD.nextInt(GRAVITE_MAX_ARRIVEE));
     }
 
-    /** @return une maladie tirée au hasard */
+    /**
+     * @return une maladie tirée au hasard
+     *
+     * @author Fangnon Akouavi
+     */
     private static Maladie maladieAuHasard() {
         Maladie[] maladies = Maladie.values();
         return maladies[HASARD.nextInt(maladies.length)];
@@ -81,6 +87,7 @@ public class Patient extends Personne {
      * qui les fait accueillir par la clinique et qui affiche leur arrivée.
      *
      * @return la liste des patients arrivés ce matin
+     * @author Fangnon Akouavi
      */
     public static List<Patient> arriveeDuMatin() {
         int nombre = 1 + HASARD.nextInt(ARRIVEES_MAX);
@@ -93,22 +100,38 @@ public class Patient extends Personne {
         return arrivees;
     }
 
-    /** @return le numéro unique du patient */
+    /**
+     * @return le numéro unique du patient
+     *
+     * @author Fangnon Akouavi
+     */
     public int getNumero() {
         return this.numero;
     }
 
-    /** @return la maladie du patient */
+    /**
+     * @return la maladie du patient
+     *
+     * @author Fangnon Akouavi
+     */
     public Maladie getMaladie() {
         return this.maladie;
     }
 
-    /** @return la gravité actuelle du patient */
+    /**
+     * @return la gravité actuelle du patient
+     *
+     * @author Fangnon Akouavi
+     */
     public int getGravite() {
         return this.gravite;
     }
 
-    /** @return le nombre de jours de soin restants avant la guérison */
+    /**
+     * @return le nombre de jours de soin restants avant la guérison
+     *
+     * @author Fangnon Akouavi
+     */
     public int getJoursRestants() {
         return this.joursRestants;
     }
@@ -116,6 +139,7 @@ public class Patient extends Personne {
     /**
      * Le patient reçoit un soin : sa durée de soin restante baisse de 1 jour.
      * Elle ne descend jamais en dessous de 0.
+     * @author Fangnon Akouavi
      */
     public void recevoirSoin() {
         if (this.joursRestants > 0) {
@@ -126,6 +150,7 @@ public class Patient extends Personne {
     /**
      * Le patient n'a pas été soigné aujourd'hui : sa gravité augmente de 1.
      * Elle ne dépasse jamais 5.
+     * @author Fangnon Akouavi
      */
     public void aggraver() {
         if (this.gravite < GRAVITE_DECES) {
@@ -135,6 +160,7 @@ public class Patient extends Personne {
 
     /**
      * @return true si le patient est guéri (durée de soin restante à 0), false sinon
+     * @author Fangnon Akouavi
      */
     public boolean estGueri() {
         return this.joursRestants == 0;
@@ -142,6 +168,7 @@ public class Patient extends Personne {
 
     /**
      * @return true si le patient est décédé (gravité 5), false sinon
+     * @author Fangnon Akouavi
      */
     public boolean estDecede() {
         return this.gravite == GRAVITE_DECES;

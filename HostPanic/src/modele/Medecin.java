@@ -15,6 +15,7 @@ public class Medecin extends Soignant {
      * @param nom Le nom de famille du médecin
      * @param prenom Le prénom du médecin
      * @param salaire Le salaire journalier du médecin 
+     * @author Valentin Painceira
      */
     public Medecin(String nom, String prenom, int salaire) {
         super(nom, prenom, salaire);
@@ -26,6 +27,7 @@ public class Medecin extends Soignant {
      * 
      * @param p Le patient que l'on souhaite examiner
      * @return true dans tous les cas, car le médecin peut soigner tous les patients
+     * @author Valentin Painceira
      */
     @Override 
     public boolean peutSoigner(Patient p) {

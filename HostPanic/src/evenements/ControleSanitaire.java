@@ -51,6 +51,7 @@ public class ControleSanitaire extends Evenement {
 
     /**
      * Crée un événement de contrôle sanitaire avec sa description par défaut.
+     * @author Valentin Painceira
      */
     public ControleSanitaire() {
         this(new Random(), new Scanner(System.in));
@@ -61,6 +62,7 @@ public class ControleSanitaire extends Evenement {
      *
      * @param random générateur aléatoire
      * @param scanner source de lecture des saisies
+     * @author Valentin Painceira
      */
     public ControleSanitaire(Random random, Scanner scanner) {
         super("Contrôle sanitaire : tapez un maximum de mots en "
@@ -73,6 +75,7 @@ public class ControleSanitaire extends Evenement {
      * Tire un mot au hasard dans la liste des mots du contrôle sanitaire.
      *
      * @return le mot choisi aléatoirement
+     * @author Valentin Painceira
      */
     public String tirerMotAleatoire() {
         return MOTS[this.random.nextInt(MOTS.length)];
@@ -82,6 +85,7 @@ public class ControleSanitaire extends Evenement {
      * Lance le mini-jeu de contrôle sanitaire sur la clinique.
      *
      * @param c la clinique concernée par le contrôle
+     * @author Valentin Painceira
      */
     @Override
     public void appliquer(Clinique c) {

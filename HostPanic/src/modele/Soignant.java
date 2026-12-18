@@ -15,6 +15,7 @@ public abstract class Soignant extends Personne {
      * @param nom le nom du soignant
      * @param prenom le prénom du soignant
      * @param salaire le salaire versé au soignant chaque jour
+     * @author Desire Dady
      */
 
     public Soignant(String nom, String prenom, int salaire) {
@@ -24,6 +25,7 @@ public abstract class Soignant extends Personne {
      /**
      * Renvoie le salaire journalier du soignant.
      * @return le salaire par jour
+     * @author Desire Dady
      */
 
     public int getSalaire() {
@@ -35,6 +37,7 @@ public abstract class Soignant extends Personne {
      *
      * @param p represent le patient à soigner
      * @return true si le soignant peut soigner ce patient, false si c'est non
+     * @author Desire Dady
      */
 
     public abstract boolean peutSoigner(Patient p);

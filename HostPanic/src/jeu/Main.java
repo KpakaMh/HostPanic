@@ -19,7 +19,9 @@ public class Main {
      * </p>
      *
      * @param args arguments de la ligne de commande (non utilisés)
-     **/
+     *
+     * @author Mouhamadou Kpaka
+     */
     public static void main(String[] args) {
         afficherMenu();
         // CORRECTION COMPILATION (21/11/2026) : "jeu.Partie" simplifie en "Partie" (meme package).
@@ -36,6 +38,7 @@ public class Main {
      * <p>
      * Affiche le titre HostPanic!! et les instructions de lancement.
      * </p>
+     * @author Mouhamadou Kpaka
      */
     private static void afficherMenu() {
         System.out.println("╔════════════════════════════════════════════╗");

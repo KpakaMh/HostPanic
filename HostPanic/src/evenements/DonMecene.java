@@ -13,6 +13,7 @@ public class DonMecene extends Evenement {
 
     /**
      * Crée un événement de don d'un mécène avec sa description par défaut.
+     * @author Desire Dady
      */
     public DonMecene() {
         super("un généreux mécene fait un don de 100 euros à la clinique.");
@@ -22,6 +23,7 @@ public class DonMecene extends Evenement {
      * Ajoute le montant du don au budget de la clinique.
      *
      * @param c il s'agit de la clinique qui reçoit le don
+     * @author Desire Dady
      */
     @Override
     public void appliquer(Clinique c) {
