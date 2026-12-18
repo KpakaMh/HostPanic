@@ -381,7 +381,6 @@ public class Clinique {
      * écrite par Johanna Ballo (V1).
      *
      * @throws BudgetInsuffisant si une prime ou une amende fait passer le budget sous 0
-     * @author DJELGOU Hamidou
      * @author Mouhamadou Kpaka Adesanya
      * @author Johanna Ballo (règles d'aggravation et de décès)
      */
@@ -433,7 +432,6 @@ public class Clinique {
      * où la capacité passe à 5 patients, puis pour revenir à CAPACITE_NORMALE.
      *
      * @param places le nouveau nombre maximum de patients
-     * @author DJELGOU Hamidou
      * @author Mouhamadou Kpaka Adesanya
      */
     public void fixerCapacite(int places) {
