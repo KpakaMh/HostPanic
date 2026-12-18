@@ -24,19 +24,19 @@ class EpidemieGrippeTest {
     }
 
     /**
-     * Vérifie que l'épidémie ajoute exactement cinq patients à la clinique.
+     * Vérifie que l'épidémie ajoute trois patients à la clinique.
      * <p>
-     * Ce test suppose que la capacité de départ de la clinique est au moins de 5 places.
+     * L'épidémie envoie au plus 5 patients, mais la clinique n'a que 3 places au départ.
      *
      * @author
      */
     @Test
-    void ajouteCinqPatients() {
+    void ajouteTroisPatients() {
         Clinique c = new Clinique(10000);
         int avant = c.getPatients().size();
 
         new EpidemieGrippe().appliquer(c);
 
-        assertEquals(avant + 5, c.getPatients().size());
+        assertEquals(avant + 3, c.getPatients().size());
     }
 }
