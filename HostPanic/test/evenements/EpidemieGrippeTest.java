@@ -6,9 +6,9 @@ import modele.Clinique;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests de {@link EpidemieGrippe} : description et arrivée de cinq patients.
+ * Tests de {@link EpidemieGrippe} : description et arrivée des patients.
  *
- * @author
+ * @author Mouhamadou Kpaka Adesanya
  * @version V2
  */
 class EpidemieGrippeTest {
@@ -16,7 +16,7 @@ class EpidemieGrippeTest {
     /**
      * Vérifie que la description n'est pas vide.
      *
-     * @author
+     * @author Mouhamadou Kpaka Adesanya
      */
     @Test
     void descriptionNonVide() {
@@ -28,7 +28,7 @@ class EpidemieGrippeTest {
      * <p>
      * L'épidémie envoie au plus 5 patients, mais la clinique n'a que 3 places au départ.
      *
-     * @author
+     * @author Mouhamadou Kpaka Adesanya
      */
     @Test
     void ajouteTroisPatients() {
