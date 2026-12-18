@@ -6,29 +6,29 @@ import org.junit.jupiter.api.*;
 /**
  * Tests de l'énumération Difficulte.
  * On vérifie que chaque difficulté donne le bon budget de départ
- * (valeurs de la feuille de route, page 3).
+ * (valeurs choisies par Hubertine le 17/12).
  *
  * @author DJELGOU Hamidou
  * @version V2
  */
 public class DifficulteTest {
 
-    /** En mode facile, la clinique démarre avec 15 000 €. */
+    /** En mode facile, la clinique démarre avec 5 000 €. */
     @Test
-    public void facileDonne15000() {
-        assertEquals(15000, Difficulte.FACILE.getBudgetInitial());
+    public void facileDonne5000() {
+        assertEquals(5000, Difficulte.FACILE.getBudgetInitial());
     }
 
-    /** En mode normal, la clinique démarre avec 10 000 €. */
+    /** En mode normal, la clinique démarre avec 3 000 €. */
     @Test
-    public void normalDonne10000() {
-        assertEquals(10000, Difficulte.NORMAL.getBudgetInitial());
+    public void normalDonne3000() {
+        assertEquals(3000, Difficulte.NORMAL.getBudgetInitial());
     }
 
-    /** En mode difficile, la clinique démarre avec 6 000 €. */
+    /** En mode difficile, la clinique démarre avec 1 500 €. */
     @Test
-    public void difficileDonne6000() {
-        assertEquals(6000, Difficulte.DIFFICILE.getBudgetInitial());
+    public void difficileDonne1500() {
+        assertEquals(1500, Difficulte.DIFFICILE.getBudgetInitial());
     }
 
     /** Il y a exactement 3 difficultés, dans l'ordre facile, normal, difficile (l'ordre du menu). */
