@@ -6,9 +6,11 @@ import org.junit.jupiter.api.*;
 /**
  * Tests de l'énumération Difficulte.
  * On vérifie que chaque difficulté donne le bon budget de départ
- * (valeurs choisies par Hubertine le 17/12).
+ * (valeurs choisies par Hubertine le 17/12), le bon temps de réponse
+ * et le bon nombre de médicaments proposés.
  *
  * @author DJELGOU Hamidou
+ * @author Fangnon Akouavi
  * @version V2
  */
 public class DifficulteTest {
@@ -46,5 +48,21 @@ public class DifficulteTest {
     public void plusDifficileMoinsDArgent() {
         assertTrue(Difficulte.FACILE.getBudgetInitial() > Difficulte.NORMAL.getBudgetInitial());
         assertTrue(Difficulte.NORMAL.getBudgetInitial() > Difficulte.DIFFICILE.getBudgetInitial());
+    }
+
+    /** Le temps de réponse de chaque difficulté, en secondes (Fangnon Akouavi). */
+    @Test
+    public void tempsDeReponseParDifficulte() {
+        assertEquals(20, Difficulte.FACILE.getTempsReponse());
+        assertEquals(15, Difficulte.NORMAL.getTempsReponse());
+        assertEquals(10, Difficulte.DIFFICILE.getTempsReponse());
+    }
+
+    /** Le nombre de médicaments proposés pour chaque difficulté (Fangnon Akouavi). */
+    @Test
+    public void nombreDePropositionsParDifficulte() {
+        assertEquals(3, Difficulte.FACILE.getNbPropositions());
+        assertEquals(4, Difficulte.NORMAL.getNbPropositions());
+        assertEquals(5, Difficulte.DIFFICILE.getNbPropositions());
     }
 }

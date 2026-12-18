@@ -46,10 +46,13 @@ public class Partie {
      */
     private Scanner clavier;
 
-    /** La difficulté choisie par le joueur au début de la partie. Elle fixe le budget de départ (V2). */
+    /** 
+     * La difficulté choisie par le joueur au début de la partie. Elle fixe le budget de départ,
+     * le temps de réponse et le nombre de médicaments proposés.
+     */
     private Difficulte difficulte;
 
-    /** Le montant de la subvention versée par l'État tous les 7 jours, en euros (V2). */
+    /** Le montant de la subvention versée par l'État au jour 7, en euros (V2). */
     private static final int SUBVENTION = 500;
 
     /** Le nombre de places en plus dans la clinique pour chaque soignant recruté (V2). */
@@ -109,12 +112,13 @@ public class Partie {
      * Étape 2, décisions. Pour chaque soignant, le joueur choisit au clavier le patient
      * à soigner (0 = personne). 
      * Le joueur choisit ensuite le médicament parmi quelques propositions (3, 4 ou 5
-     * selon la difficulté). Un bon médicament soigne le patient ; un mauvais est perdu
-     * et le patient n'est pas soigné. Le bon médicament est alors révélé.
+     * selon la difficulté), avec deux tentatives. Chaque mauvais médicament est perdu.
+     * Après deux erreurs, le bon médicament est révélé et le patient n'est pas soigné.
      * S'il n'y en a plus en stock, le joueur peut l'acheter à ce moment-là.
      * Puis la clinique accepte ou refuse l'affectation.
      * Le joueur a un temps limité pour choisir, selon la difficulté : une réponse
-     * trop lente compte comme « aucun patient ».
+     * trop lente compte comme « aucun patient ». Le choix du médicament est aussi
+     * chronométré : une réponse trop lente abandonne le soin, sans consommer de médicament.
      * Étapes 3 et 4. Aggravations, guérisons et décès, calculés par la clinique.
      * Étape 5, salaires. La clinique paie chaque soignant.
      * Étape 6. Tous les 7 jours, l'État verse une subvention de 500 €.
@@ -130,8 +134,7 @@ public class Partie {
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
      *
      * <p>
-     * Correction : Fangnon Akouavi (gestion de la faillite, coût du recrutement,
-     * chronomètre).
+     * Correction : Fangnon Akouavi (coût du recrutement, chronomètre, choix du médicament).
      *
      * @author DJELGOU Hamidou
      * @author FANGNON Akouavi
@@ -230,8 +233,7 @@ public class Partie {
             int choix = lireEntier();
             long secondes = (System.currentTimeMillis() - debut) / 1000;
             if (secondes > difficulte.getTempsReponse()) {
-                System.out.println("Trop lent (" + secondes + " s) ! " + nomSoignant
-                        + " a attendu vos instructions et ne soigne personne aujourd'hui.");
+                System.out.println("Trop lent (" + secondes + " s) ! ");
                 choix = 0;
             }
 
@@ -246,38 +248,56 @@ public class Partie {
                     System.out.println(nomSoignant + " ne peut pas soigner " + p.getPrenom() + " " + p.getNom()
                             + ", la gravité " + p.getGravite() + " est trop élevée pour ce soignant.");
                 } else {
-                    // Le joueur choisit le médicament parmi les propositions (Fangnon Akouavi)
-                    Medicament med = choisirMedicament(p);
+                    // Le joueur a deux tentatives pour trouver le bon médicament (Fangnon Akouavi)
+                    List<Medicament> propositions =
+                            p.getMaladie().proposerMedicaments(difficulte.getNbPropositions());
+                    boolean termine = false;
 
-                    // S'il n'y en a plus en stock, on propose de l'acheter
-                    if (clinique.compterMedicaments(med) == 0) {
-                        System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
-                                + " € pièce). Combien en acheter ? (0 = aucun)");
-                        int quantite = lireEntier();
-                        if (clinique.getBudget() >= quantite * med.getPrix()) {
-                            clinique.acheterMedicaments(med, quantite);
+                    for (int essai = 1; essai <= 2 && !termine; essai++) {
+                        Medicament med = choisirMedicament(p, propositions);
+
+                        // Réponse trop lente : le soin est abandonné (Fangnon Akouavi)
+                        if (med == null) {
+                            System.out.println(nomSoignant + " n'a pas reçu d'instructions à temps. "
+                                    + p.getPrenom() + " " + p.getNom() + " n'est pas soigné aujourd'hui.");
+                            termine = true;
+                            continue;
+                        }
+
+                        // S'il n'y en a plus en stock, on propose de l'acheter
+                        if (clinique.compterMedicaments(med) == 0) {
+                            System.out.println("Il n'y a plus de " + med + " en stock (" + med.getPrix()
+                                    + " € pièce). Combien en acheter ? (0 = aucun)");
+                            int quantite = lireEntier();
+                            if (clinique.getBudget() >= quantite * med.getPrix()) {
+                                clinique.acheterMedicaments(med, quantite);
+                            } else {
+                                System.out.println("Budget insuffisant pour cet achat, il vous reste " + clinique.getBudget() + " €.");
+                            }
+                        }
+
+                        if (clinique.compterMedicaments(med) == 0) {
+                            System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
+                            termine = true;
+                        } else if (p.getMaladie().seSoignePar(med)) {
+                            // Bon médicament : soin normal
+                            if (clinique.affecter(s, p)) {
+                                System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
+                            }
+                            termine = true;
                         } else {
-                            System.out.println("Budget insuffisant pour cet achat, il vous reste " + clinique.getBudget() + " €.");
+                            // Mauvais médicament : il est perdu
+                            clinique.utiliserMedicament(med);
+                            if (essai == 1) {
+                                System.out.println(med + " ne soigne pas " + p.getMaladie() + ". Deuxième chance :");
+                            } else {
+                                System.out.println("Erreur de traitement : il fallait " + p.getMaladie().getMedicament() + ".");
+                                System.out.println(p.getPrenom() + " " + p.getNom()
+                                        + " n'est pas soigné aujourd'hui et risque de s'aggraver.");
+                            }
                         }
                     }
-
-                    if (clinique.compterMedicaments(med) == 0) {
-                        System.out.println("Soin impossible, il n'y a pas de " + med + " en stock.");
-                    } else if (p.getMaladie().seSoignePar(med)) {
-                        // Bon médicament : soin normal
-                        if (clinique.affecter(s, p)) {
-                            System.out.println(nomSoignant + " soigne " + p.getPrenom() + " " + p.getNom() + ".");
-                        }
-                        dejaTraites.add(p);
-                    } else {
-                        // Mauvais médicament : il est perdu et le patient n'est pas soigné
-                        clinique.utiliserMedicament(med);
-                        dejaTraites.add(p);
-                        System.out.println("Erreur de traitement : " + med + " ne soigne pas " + p.getMaladie()
-                                + ". Il fallait " + p.getMaladie().getMedicament() + ".");
-                        System.out.println(p.getPrenom() + " " + p.getNom()
-                                + " n'est pas soigné aujourd'hui et risque de s'aggraver.");
-                    }
+                    dejaTraites.add(p);
                 }
             }
         }
@@ -403,27 +423,37 @@ public class Partie {
     }
 
     /**
-     * Propose au joueur quelques médicaments, dont celui qui soigne le patient,
-     * et lui demande lequel donner. Le nombre de propositions dépend de la difficulté.
+     * Demande au joueur quel médicament donner au patient, parmi les propositions.
+     * Les propositions sont créées une seule fois par soin, pour que le joueur
+     * retrouve la même liste à sa deuxième tentative.
      * Si le numéro tapé n'existe pas, on redemande.
      *
      * @param p le patient à soigner
-     * @return le médicament choisi par le joueur
+     * @param propositions les médicaments proposés au joueur
+     * @return le médicament choisi par le joueur, ou null s'il a répondu trop lentement
      * @author Fangnon Akouavi
      */
-    private Medicament choisirMedicament(Patient p) {
-        List<Medicament> propositions = p.getMaladie().proposerMedicaments(difficulte.getNbPropositions());
-        System.out.println("Quel médicament donner à " + p.getPrenom() + " " + p.getNom() + " ?");
+    private Medicament choisirMedicament(Patient p, List<Medicament> propositions) {
+        System.out.println("Quel médicament donner à " + p.getPrenom() + " " + p.getNom() + " ? "
+                + "Vous avez " + difficulte.getTempsReponse() + " secondes.");
         for (int i = 0; i < propositions.size(); i++) {
             Medicament m = propositions.get(i);
             System.out.println((i + 1) + ". " + m + " (en stock " + clinique.compterMedicaments(m)
                     + ", " + m.getPrix() + " € pièce)");
         }
 
+        // Chronomètre (Fangnon Akouavi)
+        long debut = System.currentTimeMillis();
         int choix = lireEntier();
         while (choix < 1 || choix > propositions.size()) {
             System.out.println("Ce numéro n'existe pas, tapez un nombre entre 1 et " + propositions.size() + ".");
             choix = lireEntier();
+        }
+        long secondes = (System.currentTimeMillis() - debut) / 1000;
+
+        if (secondes > difficulte.getTempsReponse()) {
+            System.out.println("Trop lent (" + secondes + " s) !");
+            return null;   // aucun médicament choisi
         }
         return propositions.get(choix - 1);   // le médicament n°1 est à la place 0
     }

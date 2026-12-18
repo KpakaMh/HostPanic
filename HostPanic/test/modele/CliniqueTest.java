@@ -44,7 +44,7 @@ class CliniqueTest {
      */
     @Test
     void accueilleUnPatientQuandLaCliniqueAUnePlace() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         int avant = c.getPatients().size();
 
         boolean accueilli = c.accueillir(new Patient("Patient", "Petit", GRIPPE, 3));
@@ -61,7 +61,7 @@ class CliniqueTest {
      */
     @Test
     void refuseUnPatientQuandLaCliniqueEstPleine() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         int accueillis = remplir(c);
         assertTrue(accueillis < BORNE_SECURITE, "La clinique doit finir par refuser");
 
@@ -79,7 +79,7 @@ class CliniqueTest {
      */
     @Test
     void augmenterLaCapaciteRendDesPlacesDisponibles() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         int accueillis = remplir(c);
 
         c.augmenterCapacite(2);
@@ -119,33 +119,33 @@ class CliniqueTest {
     // Tests ajoutés pour le compte rendu 1 compte rendu 1 (règles de la V1)
 
     /**
-     * Vérifie l'état de départ : 10 000 € de budget et 50 de réputation.
+     * Vérifie l'état de départ : 5 000 € de budget et 50 de réputation.
      *
      * @author Johanna Ballo
      */
     @Test
     void departBudgetEtReputation() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
-        assertEquals(10000, c.getBudget());
+        assertEquals(5000, c.getBudget());
         assertEquals(50, c.getReputation());
     }
 
     /**
      * Vérifie que les salaires de Dr Sow (200 €) et de Léa (100 €) font passer
-     * le budget de 10 000 € à 9 700 €.
+     * le budget de 5 000 € à 4 700 €.
      *
      * @author Johanna Ballo
      */
     @Test
     void payerSalairesRetire300Euros() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         c.ajouterSoignant(unMedecin());
         c.ajouterSoignant(uneInfirmiere());
 
         c.payerSalaires();
 
-        assertEquals(9700, c.getBudget());
+        assertEquals(4700, c.getBudget());
     }
 
     /**
@@ -155,7 +155,7 @@ class CliniqueTest {
      */
     @Test
     void reputationResteEntre0Et100() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
         c.modifierReputation(80);
         assertEquals(100, c.getReputation());
@@ -172,7 +172,7 @@ class CliniqueTest {
      */
     @Test
     void infirmiereRefuseUnPatientDeGravite4() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Infirmier lea = uneInfirmiere();
         Patient lina = new Patient("Lina", "L", GRIPPE, 4);
         c.ajouterSoignant(lea);
@@ -190,7 +190,7 @@ class CliniqueTest {
      */
     @Test
     void unSoignantNeSoigneQuUnPatientParJour() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient awa = new Patient("Awa", "A", GRIPPE, 2);
         Patient paul = new Patient("Paul", "P", GRIPPE, 2);
@@ -211,7 +211,7 @@ class CliniqueTest {
      */
     @Test
     void unSoignantRedevientLibreLeLendemain() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient awa = new Patient("Awa", "A", GRIPPE, 2);
         Patient paul = new Patient("Paul", "P", GRIPPE, 2);
@@ -236,7 +236,7 @@ class CliniqueTest {
      */
     @Test
     void refuseLePatientSuivantQuandLaCapaciteNormaleEstAtteinte() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
         assertEquals(Clinique.CAPACITE_NORMALE, remplir(c));
         assertFalse(c.accueillir(new Patient("Trop", "Test", GRIPPE, 2)));
@@ -250,7 +250,7 @@ class CliniqueTest {
      */
     @Test
     void refuseUnPatientNull() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
         assertFalse(c.accueillir(null));
         assertEquals(0, c.getPatients().size());
@@ -264,11 +264,11 @@ class CliniqueTest {
      */
     @Test
     void fixerCapaciteChangeLaLimiteEtIgnoreLesValeursNegatives() {
-        Clinique epidemie = new Clinique(10000);
+        Clinique epidemie = new Clinique(5000);
         epidemie.fixerCapacite(5);
         assertEquals(5, remplir(epidemie));
 
-        Clinique normale = new Clinique(10000);
+        Clinique normale = new Clinique(5000);
         normale.fixerCapacite(-1);
         assertEquals(Clinique.CAPACITE_NORMALE, remplir(normale));
     }
@@ -282,10 +282,10 @@ class CliniqueTest {
      */
     @Test
     void depenseTropGrandeFaitPasserLeBudgetSousZero() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
-        c.modifierBudget(-20000);
-        assertEquals(-10000, c.getBudget());
+        c.modifierBudget(-10000);
+        assertEquals(-5000, c.getBudget());
     }
 
     /**
@@ -296,13 +296,13 @@ class CliniqueTest {
      */
     @Test
     void acheterMedicamentsPaieLeBonPrixEtRempliLeStock() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medicament m = GRIPPE.getMedicament();
 
         c.acheterMedicaments(m, 3);
 
         assertEquals(3, c.compterMedicaments(m));
-        assertEquals(10000 - 3 * m.getPrix(), c.getBudget());
+        assertEquals(5000 - 3 * m.getPrix(), c.getBudget());
     }
 
     /**
@@ -328,7 +328,7 @@ class CliniqueTest {
      */
     @Test
     void affecterSansMedicamentEnStockEstRefuse() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient awa = new Patient("Awa", "A", GRIPPE, 2);
         c.ajouterSoignant(sow);
@@ -344,7 +344,7 @@ class CliniqueTest {
      */
     @Test
     void unSoinConsommeUnMedicament() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient awa = new Patient("Awa", "A", GRIPPE, 2);
         Medicament m = GRIPPE.getMedicament();
@@ -364,7 +364,7 @@ class CliniqueTest {
      */
     @Test
     void finirJourneeAggraveUnPatientNonSoigne() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Patient paul = new Patient("Paul", "P", GRIPPE, 2);
         c.accueillir(paul);
 
@@ -384,7 +384,7 @@ class CliniqueTest {
     @Test
     void finirJourneeEncaisseLaPrimeDUnPatientGueri() throws Exception {
         assumeTrue(GRIPPE.getDureeSoin() == 1, "Ce test suppose que la grippe dure 1 jour");
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient awa = new Patient("Awa", "A", GRIPPE, 2);
         c.ajouterSoignant(sow);
@@ -411,7 +411,7 @@ class CliniqueTest {
      */
     @Test
     void finirJourneeFaitDecederUnPatientNonSoigneDeGravite4() throws Exception {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Patient paul = new Patient("Paul", "P", GRIPPE, 4);
         c.accueillir(paul);
         int budgetAvant = c.getBudget();
@@ -472,12 +472,12 @@ class CliniqueTest {
      */
     @Test
     void augmenterCapaciteIgnoreLesNombresNegatifsOuNuls() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         c.augmenterCapacite(-2);
         c.augmenterCapacite(0);
         assertEquals(Clinique.CAPACITE_NORMALE, remplir(c));
 
-        Clinique d = new Clinique(10000);
+        Clinique d = new Clinique(5000);
         d.augmenterCapacite(2);
         assertEquals(Clinique.CAPACITE_NORMALE + 2, remplir(d));
     }
@@ -492,7 +492,7 @@ class CliniqueTest {
     @Test
     void unPatientSoigneMaisPasGueriResteDansLaClinique() throws Exception {
         assumeTrue(Maladie.INFARCTUS.getDureeSoin() > 1, "Ce test suppose que l'infarctus dure plus d'un jour");
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin sow = unMedecin();
         Patient lina = new Patient("Lina", "L", Maladie.INFARCTUS, 4);
         c.ajouterSoignant(sow);
@@ -515,7 +515,7 @@ class CliniqueTest {
      */
     @Test
     void getPatientsRetourneUneCopie() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         c.accueillir(new Patient("Awa", "A", GRIPPE, 2));
 
         c.getPatients().clear();
@@ -530,7 +530,7 @@ class CliniqueTest {
      */
     @Test
     void patientDejaSoigneNeReapparaitPasLeMemeJour() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
         Medecin medecin = new Medecin("Sow", "Amadou", 200);
         Infirmier infirmiere = new Infirmier("Martin", "Léa", 100);
         c.ajouterSoignant(medecin);
@@ -561,10 +561,40 @@ class CliniqueTest {
      */
     @Test
     void ajouterSoignantIgnoreNull() {
-        Clinique c = new Clinique(10000);
+        Clinique c = new Clinique(5000);
 
         c.ajouterSoignant(null);
 
         assertEquals(0, c.getSoignants().size());
+    }
+
+    /**
+     * Vérifie qu'utiliserMedicament retire un seul médicament du stock
+     * (mauvais médicament donné par le joueur).
+     *
+     * @author Fangnon Akouavi
+     */
+    @Test
+    void utiliserMedicamentRetireUnSeulMedicament() {
+        Clinique c = new Clinique(5000);
+        Medicament m = Medicament.PLATRE;
+        c.acheterMedicaments(m, 2);
+
+        assertTrue(c.utiliserMedicament(m));
+        assertEquals(1, c.compterMedicaments(m));
+    }
+
+        /**
+     * Vérifie qu'utiliserMedicament renvoie false quand le médicament
+     * n'est pas en stock, sans rien changer.
+     *
+     * @author Fangnon Akouavi
+     */
+    @Test
+    void utiliserMedicamentSansStockRenvoieFalse() {
+        Clinique c = new Clinique(5000);
+
+        assertFalse(c.utiliserMedicament(Medicament.PLATRE));
+        assertEquals(0, c.compterMedicaments(Medicament.PLATRE));
     }
 }
