@@ -2,11 +2,9 @@ package evenements;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 import modele.Clinique;
-import modele.BudgetInsuffisant;
 import modele.Medecin;
 import modele.Soignant;
 class DonMeceneTest {
@@ -17,24 +15,19 @@ class DonMeceneTest {
         assertFalse(don.getDescription().isBlank());
     }
 
-    @Test
-    void conserveLeMessageDeLerreur() {
-        String messageAttendu = "Budget insuffisant : votre budget est de 200 €.";
-        BudgetInsuffisant exception = new BudgetInsuffisant(messageAttendu);
-
-        assertEquals(messageAttendu, exception.getMessage());
-    }
+    // Le test du message de l'exception BudgetInsuffisant a été retiré,
+    // car le groupe a supprimé l'exception le 02/12 (remplacée par des if / else).
 
     @Test
-    void refuseLeRecrutementQuandBudgetInsuffisant() throws BudgetInsuffisant{
+    void refuseLeRecrutementQuandBudgetInsuffisant() {
         Clinique clinique = new Clinique(300);
         Soignant medecin = new Medecin("Doom", "Victor", 200);
 
         int nombreSoignantsInitial = clinique.getSoignants().size();
         int budgetInitial = clinique.getBudget();
 
-
-        assertThrows(BudgetInsuffisant.class, () -> clinique.recruter(medecin));
+        // Avec 300 €, le recrutement (500 €) n'a pas lieu
+        clinique.recruter(medecin);
         assertEquals(nombreSoignantsInitial, clinique.getSoignants().size());
         assertEquals(budgetInitial, clinique.getBudget());
     }

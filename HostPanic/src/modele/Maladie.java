@@ -1,5 +1,10 @@
 package modele;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * Énumération Maladie.
  * Chaque maladie nécessite un nombre donné de jours de soin pour être guérie.
@@ -51,5 +56,39 @@ public enum Maladie {
      */
     public Medicament getMedicament() {
         return this.medicament;
+    }
+
+    /**
+     * Indique si un médicament permet de soigner cette maladie.
+     *
+     * @param m le médicament choisi par le joueur
+     * @return true si c'est le bon médicament, false sinon
+     * @author Fangnon Akouavi
+     */
+    public boolean seSoignePar(Medicament m) {
+        return this.medicament == m;
+    }
+
+    /**
+     * Propose plusieurs médicaments au joueur, dont celui qui soigne cette maladie.
+     * Les autres sont tirés au hasard, sans doublon, et la liste est mélangée
+     * pour que le bon médicament ne soit pas toujours à la même place.
+     *
+     * @param nombre le nombre de médicaments proposés, fixé par la difficulté
+     * @return la liste mélangée des médicaments proposés
+     * @author Fangnon Akouavi
+     */
+    public List<Medicament> proposerMedicaments(int nombre) {
+        List<Medicament> autres = new ArrayList<>(Arrays.asList(Medicament.values()));
+        autres.remove(this.medicament);
+        Collections.shuffle(autres);
+
+        List<Medicament> propositions = new ArrayList<>();
+        propositions.add(this.medicament);
+        for (int i = 0; i < nombre - 1 && i < autres.size(); i++) {
+            propositions.add(autres.get(i));
+        }
+        Collections.shuffle(propositions);
+        return propositions;
     }
 }

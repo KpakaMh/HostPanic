@@ -1,7 +1,6 @@
 package evenements;
 
 import modele.Clinique;
-import modele.BudgetInsuffisant;
 
 /**
  * Événement représentant le don d'un mécène à la clinique.
@@ -16,7 +15,7 @@ public class DonMecene extends Evenement {
      * Crée un événement de don d'un mécène avec sa description par défaut.
      */
     public DonMecene() {
-        super("un généreux mécene a décider de faire un don de 1500 euros a la clinique");
+        super("un généreux mécene fait un don de 100 euros à la clinique.");
     }
 
     /**
@@ -25,7 +24,7 @@ public class DonMecene extends Evenement {
      * @param c il s'agit de la clinique qui reçoit le don
      */
     @Override
-    public void appliquer(Clinique c) throws BudgetInsuffisant {
+    public void appliquer(Clinique c) {
         c.modifierBudget(Montant_Don);
     }
 }

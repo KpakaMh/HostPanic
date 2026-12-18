@@ -51,11 +51,11 @@ public class PartieTest {
     }
 
     /**
-     * Au début d'une partie NORMAL (10 000 €, réputation 50),
-     * le score vaut 10000 / 100 + 50 x 10 = 100 + 500 = 600.
+     * Au début d'une partie NORMAL (3 000 €, réputation 50),
+     * le score vaut 3000 / 100 + 50 x 10 = 30 + 500 = 530.
      */
     @Test
-    public void scoreDeDepartVaut600() {
-        assertEquals(600, partie.calculerScore());
+    public void scoreDeDepartVaut530() {
+        assertEquals(530, partie.calculerScore());
     }
 }
