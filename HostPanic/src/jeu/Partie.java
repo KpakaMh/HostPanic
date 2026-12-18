@@ -130,13 +130,13 @@ public class Partie {
      * Si la partie se termine ce jour-là, la méthode annonce la victoire ou la défaite.
      *
      * <p>
-     * Correction : Fangnon Akouavi (gestion de la faillite avec try/catch, coût du recrutement,
+     * Correction : Fangnon Akouavi (gestion de la faillite, coût du recrutement,
      * chronomètre).
      *
      * @author DJELGOU Hamidou
      * @author FANGNON Akouavi
      */
-    public void jouerJournee() throws BudgetInsuffisant {
+    public void jouerJournee() {
         System.out.println();
         System.out.println("========== Jour " + jour + " ==========");
 
@@ -283,28 +283,28 @@ public class Partie {
         }
 
         // ----- Étapes 3 à 6 : dépenses obligatoires de fin de journée -----
-        // modifierBudget refuse toute dépense qui rendrait le budget négatif et lance
-        // BudgetInsuffisant. Si une dépense obligatoire ne peut pas être payée,
-        // la clinique fait faillite : on l'enregistre et la partie s'arrêtera après le bilan.
-        try {
-            // Étapes 3 et 4 : guérisons, aggravations, décès
-            clinique.finirJournee();
+        // Les salaires et les amendes sont toujours payés, même si le budget passe sous 0.
+        // Un budget sous 0 après ces dépenses veut dire que la clinique fait faillite,
+        // on l'enregistre et la partie s'arrêtera après le bilan.
 
-            // Étape 5 : salaires
-            clinique.payerSalaires();
+        // Étapes 3 et 4 : guérisons, aggravations, décès
+        clinique.finirJournee();
 
-            // Étape 6 : subvention (jour 7) et événement du jour
-            if (jour % 7 == 0) {
-                clinique.modifierBudget(SUBVENTION);
-                System.out.println();
-                System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
-            }
-            Evenement evenement = tirerEvenement();
+        // Étape 5 : salaires
+        clinique.payerSalaires();
+
+        // Étape 6 : subvention (jour 7) et événement du jour
+        if (jour % 7 == 0) {
+            clinique.modifierBudget(SUBVENTION);
             System.out.println();
-            System.out.println("Événement du jour. " + evenement.getDescription());
-            evenement.appliquer(clinique);
+            System.out.println("L'État verse une subvention de " + SUBVENTION + " €.");
+        }
+        Evenement evenement = tirerEvenement();
+        System.out.println();
+        System.out.println("Événement du jour. " + evenement.getDescription());
+        evenement.appliquer(clinique);
 
-        } catch (BudgetInsuffisant e) {
+        if (clinique.getBudget() < 0) {
             faillite = true;
             System.out.println();
             System.out.println("La clinique ne peut plus payer ses dépenses, elle fait faillite.");

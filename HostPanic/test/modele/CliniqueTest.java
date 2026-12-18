@@ -281,7 +281,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void depenseTropGrandeFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
+    void depenseTropGrandeFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(10000);
 
         c.modifierBudget(-20000);
@@ -312,7 +312,7 @@ class CliniqueTest {
      * @author Johanna Ballo
      */
     @Test
-    void acheterSansAssezDArgentEstRefuse() throws BudgetInsuffisant {
+    void acheterSansAssezDArgentEstRefuse() {
         Medicament m = GRIPPE.getMedicament();
         Clinique c = new Clinique(m.getPrix() - 1);
 
@@ -439,7 +439,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void payerSalairesSansAssezDArgentFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
+    void payerSalairesSansAssezDArgentFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(100);
         c.ajouterSoignant(unMedecin());
         int salaire = unMedecin().getSalaire();
@@ -456,7 +456,7 @@ class CliniqueTest {
      * @author DJELGOU Hamidou (exception retirée, V2)
      */
     @Test
-    void finirJourneeAmendeFaitPasserLeBudgetSousZero() throws BudgetInsuffisant {
+    void finirJourneeAmendeFaitPasserLeBudgetSousZero() {
         Clinique c = new Clinique(100);
         c.accueillir(new Patient("Paul", "P", GRIPPE, 4));
 
@@ -527,10 +527,9 @@ class CliniqueTest {
      * disponibles, et qu'un autre soignant ne peut pas le soigner le même jour.
      *
      * @author Johanna Ballo
-     * @throws BudgetInsuffisant si l'achat du médicament de test est impossible
      */
     @Test
-    void patientDejaSoigneNeReapparaitPasLeMemeJour() throws BudgetInsuffisant {
+    void patientDejaSoigneNeReapparaitPasLeMemeJour() {
         Clinique c = new Clinique(10000);
         Medecin medecin = new Medecin("Sow", "Amadou", 200);
         Infirmier infirmiere = new Infirmier("Martin", "Léa", 100);
