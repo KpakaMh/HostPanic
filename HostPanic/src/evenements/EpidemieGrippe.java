@@ -13,7 +13,7 @@ import modele.Patient;
  * Chaque patient a une gravité tirée au hasard entre 1 et 4. La grippe dure
  * 1 jour : chaque patient guérit donc au premier soin.
  *
- * @author
+ * @author Mouhamadou Kpaka Adesanya
  * @version V2
  */
 public class EpidemieGrippe extends Evenement {
@@ -33,7 +33,7 @@ public class EpidemieGrippe extends Evenement {
     /**
      * Crée l'événement « épidémie de grippe ».
      *
-     * @author
+     * @author Mouhamadou Kpaka Adesanya
      */
     public EpidemieGrippe() {
         super("Une épidémie de grippe frappe la ville : des patients arrivent.");
@@ -43,7 +43,7 @@ public class EpidemieGrippe extends Evenement {
      * Fait arriver min(5, capacité) patients grippés dans la clinique.
      *
      * @param c la clinique qui accueille les patients
-     * @author
+     * @author Mouhamadou Kpaka Adesanya
      */
     @Override
     public void appliquer(Clinique c) {
